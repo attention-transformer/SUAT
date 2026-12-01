@@ -32,6 +32,17 @@ jobs:
           mkdir -p "$dest/examples"
           cp "$project"/{index.html,styles.css,catalog.js,schedule.js,app.js} "$dest/"
           cp "$project/examples/demo-schedule.csv" "$dest/examples/"
+          cat > _site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="zh-CN">
+          <head>
+            <meta charset="utf-8">
+            <title>深理工校园设施查询</title>
+            <meta http-equiv="refresh" content="0; url=./SUAT-Facilities-Campus-Notice/">
+          </head>
+          <body><a href="./SUAT-Facilities-Campus-Notice/">打开深理工校园设施查询</a></body>
+          </html>
+          HTML
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
