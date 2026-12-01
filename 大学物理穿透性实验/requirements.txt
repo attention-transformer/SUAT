@@ -1,0 +1,4 @@
+# LensLab runtime dependencies (Python 3.10+)
+# Install:  python -m pip install -r requirements.txt
+numpy>=1.24
+opencv-python-headless>=4.10

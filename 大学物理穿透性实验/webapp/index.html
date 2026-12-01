@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!-- ============================================================================
+     页面用途：LensLab 的单页界面——手机镜头畸变校正 + 960 fps 视频少帧轨迹分析。
+     4 个页签：① 标定台 ② 实时去畸变 ③ 视频/图片去畸变 ④ 轨迹分析。
+     页面不含任何外部资源（无 CDN、无字体、无框架），离线可用；样式在 styles.css，
+     逻辑在 app.js；后端接口契约见 docs/API.md。
+     ============================================================================ -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>LensLab · 手机镜头畸变校正与少帧轨迹分析</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="toastHost" class="toast-host" aria-live="polite" aria-atomic="false"></div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-backdrop" data-close="modal"></div>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <strong id="modalTitle">预览</strong>
+      <button type="button" class="btn ghost small" data-close="modal">关闭 · Esc</button>
+    </div>
+    <div class="modal-body"><img id="modalImg" alt="预览图"></div>
+  </div>
+</div>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">◎</div>
+    <div class="brand-text">
+      <h1>LensLab · 手机镜头畸变校正与少帧轨迹分析</h1>
+      <p class="subtitle">IYPT 2027 磁转盘钢球 · 少帧轨迹预测与方向捕获</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="backend-status" id="backendStatus" title="GET /api/health">
+      <span class="dot" id="backendDot"></span><span id="backendText">后端连接中…</span>
+    </div>
+    <div class="calib-picker">
+      <label for="calibSelect">当前标定档</label>
+      <select id="calibSelect" title="从 GET /api/calib/list 读取">
+        <option value="">（无标定档）</option>
+      </select>
+      <button type="button" class="btn ghost small" id="calibRefreshBtn">刷新</button>
+      <button type="button" class="btn danger small" id="calibDeleteBtn">删除</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabNav" role="tablist" aria-label="功能分区">
+  <button type="button" class="tab active" data-tab="calib" role="tab" aria-selected="true">① 相机标定</button>
+  <button type="button" class="tab" data-tab="live" role="tab" aria-selected="false">② 实时去畸变</button>
+  <button type="button" class="tab" data-tab="media" role="tab" aria-selected="false">③ 视频 / 图片去畸变</button>
+  <button type="button" class="tab" data-tab="analyze" role="tab" aria-selected="false">④ 轨迹分析</button>
+</nav>
+
+<main>
+  <!-- ============================ Tab 1 相机标定 ============================ -->
+  <section class="panel active" id="panel-calib" role="tabpanel" aria-label="相机标定">
+    <div class="grid two-col">
+      <div class="card">
+        <div class="card-head"><h2>摄像头预览</h2><span class="hint">getUserMedia</span></div>
+        <div class="row">
+          <select id="camSelect" class="grow"><option value="">正在检测摄像头…</option></select>
+          <button type="button" class="btn ghost" id="camRefresh">刷新</button>
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary" id="camStart">开始预览</button>
+          <button type="button" class="btn" id="camStop" disabled>停止</button>
+          <button type="button" class="btn accent" id="camSnap" disabled>拍摄采样</button>
+        </div>
+        <div class="video-wrap">
+          <video id="camVideo" playsinline muted></video>
+          <div class="video-empty" id="camEmpty">摄像头未开启</div>
+        </div>
+        <p class="note">📷 若要用手机摄像头：请在手机安装 <b>DroidCam / Iriun</b>，在电脑端点「刷新」后选择其虚拟摄像头。浏览器仅在 <code>localhost</code> 或 <code>https</code> 下允许摄像头（本工具默认 <code>http://127.0.0.1:8765</code> 可用）。</p>
+        <details class="details">
+          <summary>手机 IP Webcam MJPEG 代理（可选）</summary>
+          <div class="row">
+            <input type="url" id="mjpegUrl" class="grow" placeholder="http://192.168.1.23:8080/video">
+            <button type="button" class="btn ghost" id="mjpegOpen">打开代理预览</button>
+            <button type="button" class="btn ghost" id="mjpegClose">关闭</button>
+          </div>
+          <div class="video-wrap hidden" id="mjpegBox"><img id="mjpegImg" alt="MJPEG 代理预览"></div>
+          <p class="note">通过同源 <code>&lt;img src="/api/proxy/mjpeg?url=…"&gt;</code> 预览；采样请使用虚拟摄像头模式。</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>待标定采样</h2><span class="badge" id="sampleCount">0 张</span></div>
+        <div class="row">
+          <label class="btn ghost file-btn">上传图片<input type="file" id="sampleUpload" accept="image/*" multiple hidden></label>
+          <button type="button" class="btn ghost" id="sampleSelectAll">全选</button>
+          <button type="button" class="btn ghost" id="sampleSelectNone">全不选</button>
+          <button type="button" class="btn danger" id="sampleClear">清空</button>
+        </div>
+        <div class="thumb-grid" id="sampleGrid">
+          <div class="empty-hint">还没有采样图片。可用摄像头拍摄，或上传棋盘格照片（建议 10~20 张，覆盖画面四角、不同倾角）。</div>
+        </div>
+        <p class="note">单击缩略图选中（用于「检测角点」），左上角复选框决定是否参与标定；点 ✕ 删除。全部图片的 base64 会随 <code>/api/calib/run</code> 一起提交。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>执行标定</h2><span class="hint">棋盘格内角点数 + 方格边长</span></div>
+      <div class="form-row">
+        <label>列内角点 cols<input type="number" id="calibCols" value="9" min="2" step="1"></label>
+        <label>行内角点 rows<input type="number" id="calibRows" value="6" min="2" step="1"></label>
+        <label>方格边长 square_mm<input type="number" id="calibSquare" value="25" min="1" step="0.1"></label>
+        <button type="button" class="btn" id="detectBtn" disabled>检测角点</button>
+        <button type="button" class="btn primary" id="runCalibBtn" disabled>开始标定</button>
+      </div>
+      <div class="status-line" id="calibStatus">提示：先拍摄/上传至少 3 张不同姿态的棋盘格图片，再进行标定。</div>
+      <div id="calibResult" class="hidden">
+        <div class="kpi-row">
+          <div class="kpi"><span class="kpi-label">RMS 重投影误差</span><span class="kpi-value" id="resultRms">—</span></div>
+          <div class="kpi"><span class="kpi-label">有效 / 总图片</span><span class="kpi-value" id="resultFound">—</span></div>
+          <div class="kpi"><span class="kpi-label">图像尺寸</span><span class="kpi-value" id="resultSize">—</span></div>
+          <div class="kpi"><span class="kpi-label">方格边长</span><span class="kpi-value" id="resultSquare">—</span></div>
+          <div class="kpi"><span class="kpi-label">标定档 ID</span><span class="kpi-value" id="resultId">—</span></div>
+        </div>
+        <div class="grid two-col">
+          <div>
+            <h3>内参矩阵 K</h3>
+            <table class="data-table k-table" id="kTable"></table>
+            <h3>畸变系数 dist</h3>
+            <div class="dist-grid" id="distBox"></div>
+          </div>
+          <div>
+            <h3>逐图误差</h3>
+            <div class="scroll-y"><table class="data-table" id="perImageTable"></table></div>
+            <div class="save-box">
+              <h3>保存标定档</h3>
+              <div class="row">
+                <input type="text" id="calibSaveName" class="grow" placeholder="例如：DroidCam 1280x720 25mm">
+                <button type="button" class="btn accent" id="calibSaveBtn">保存标定档</button>
+              </div>
+              <p class="note">保存后写入 <code>data/calibrations/&lt;id&gt;.json</code>，并立即出现在顶部「当前标定档」下拉中。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ Tab 2 实时去畸变 ============================ -->
+  <section class="panel" id="panel-live" role="tabpanel" aria-label="实时去畸变">
+    <div class="grid two-col">
+      <div class="card">
+        <div class="card-head"><h2>输入源</h2><span class="hint">摄像头或静态图片</span></div>
+        <div class="row">
+          <select id="liveCamSelect" class="grow"><option value="">（上传图片或开启摄像头）</option></select>
+          <button type="button" class="btn ghost" id="liveCamRefresh">刷新</button>
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary" id="liveCamStart">开始摄像头</button>
+          <button type="button" class="btn" id="liveCamStop" disabled>停止</button>
+          <label class="btn ghost file-btn">上传静态图片<input type="file" id="liveImageInput" accept="image/*" hidden></label>
+        </div>
+        <div class="row"><span class="hint" id="liveSourceInfo">未选择输入源</span></div>
+        <label class="toggle"><input type="checkbox" id="liveUndistortToggle" checked disabled><span>显示去畸变（关闭则显示原始帧）</span></label>
+        <div class="row">
+          <button type="button" class="btn ghost" id="liveCompareBtn" disabled>按住查看原始</button>
+          <button type="button" class="btn accent" id="liveDownload" disabled>下载当前帧 PNG</button>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span class="kpi-label">处理耗时</span><span class="kpi-value" id="liveMs">—</span></div>
+          <div class="kpi"><span class="kpi-label">处理分辨率</span><span class="kpi-value" id="liveRes">—</span></div>
+          <div class="kpi"><span class="kpi-label">显示帧率</span><span class="kpi-value" id="liveFps">—</span></div>
+        </div>
+        <p class="note">去畸变在浏览器本地完成：按 API.md 的 <code>makeUndistortMap</code> 预计算源像素坐标，再对每帧做双线性采样（越界置黑）。没有 K/dist 时只能显示原始画面。</p>
+        <p class="note" id="liveCalibHint">当前标定档：未选择（去畸变不可用）。</p>
+        <video id="liveVideo" playsinline muted class="hidden"></video>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>预览</h2><span class="badge" id="liveModeBadge">原始</span></div>
+        <canvas id="liveCanvas" class="canvas-preview" width="960" height="540"></canvas>
+        <p class="note">处理宽度超过 960px 时等比缩小以保持实时性；下载的是当前 Canvas 帧（PNG）。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ Tab 3 视频/图片去畸变 ============================ -->
+  <section class="panel" id="panel-media" role="tabpanel" aria-label="视频图片去畸变">
+    <div class="grid two-col">
+      <div class="card">
+        <div class="card-head"><h2>图片去畸变</h2><span class="hint">POST /api/calib/undistort</span></div>
+        <div class="row">
+          <label class="btn ghost file-btn">选择图片<input type="file" id="mediaImageInput" accept="image/*" hidden></label>
+          <button type="button" class="btn accent" id="mediaImageDownload" disabled>下载去畸变 PNG</button>
+        </div>
+        <div class="status-line" id="mediaImageInfo">选择图片后，将用当前标定档调用后端去畸变。</div>
+        <div class="grid two-col compare">
+          <div class="compare-item"><h3>原始</h3><div class="img-box"><img id="mediaImageBefore" alt="原始图片"></div></div>
+          <div class="compare-item"><h3>去畸变（后端）</h3><div class="img-box"><img id="mediaImageAfter" alt="去畸变图片"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>视频逐帧去畸变</h2><span class="hint">probe → frame</span></div>
+        <div class="row">
+          <label class="btn ghost file-btn">选择视频<input type="file" id="mediaVideoInput" accept="video/*" hidden></label>
+          <span class="hint">支持 OpenCV 可解码的 mp4 / mov 等</span>
+        </div>
+        <div class="meta-line" id="mediaVideoMeta">尚未上传视频。</div>
+        <div class="form-row">
+          <label>帧编号<input type="number" id="frameIndex" value="0" min="0" step="1"></label>
+          <button type="button" class="btn" id="framePrev">上一帧</button>
+          <button type="button" class="btn" id="frameNext">下一帧</button>
+          <button type="button" class="btn primary" id="frameLoad">加载该帧</button>
+        </div>
+        <input type="range" id="frameSlider" class="slider" min="0" max="0" value="0">
+        <div class="grid two-col compare">
+          <div class="compare-item"><h3>原始帧</h3><div class="img-box"><img id="frameBefore" alt="原始帧"></div></div>
+          <div class="compare-item"><h3>去畸变帧</h3><div class="img-box"><img id="frameAfter" alt="去畸变帧"></div></div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn ghost" id="videoExportBtn">导出 GIF / MP4…</button>
+          <a id="overlayLink" class="btn ghost hidden" href="#" target="_blank" rel="noopener">下载叠加预览 overlay.zip</a>
+        </div>
+        <div class="notice hidden" id="videoExportNotice">
+          <b>本工具不在浏览器端做视频转码，也不假装提供 GIF/MP4 导出。</b>
+          <p>可选做法：① 下载当前去畸变帧 PNG（逐帧导出可自行改成批量脚本）；② 在「轨迹分析」跑完后下载 <code>overlay.zip</code>（后端按若干帧间隔保存的叠加预览）；③ 若需要完整去畸变视频，请用后端或 OpenCV 逐帧导出。</p>
+          <div class="row">
+            <button type="button" class="btn accent" id="exportDownloadFrame" disabled>下载当前去畸变帧</button>
+            <button type="button" class="btn ghost" id="exportGotoAnalysis">前往轨迹分析</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ Tab 4 轨迹分析 ============================ -->
+  <section class="panel" id="panel-analyze" role="tabpanel" aria-label="轨迹分析">
+    <div class="grid two-col">
+      <div class="card">
+        <div class="card-head"><h2>① 上传视频与参数</h2><span class="hint">POST /api/video/probe</span></div>
+        <div class="row">
+          <label class="btn ghost file-btn">选择慢动作视频<input type="file" id="analysisVideoInput" accept="video/*" hidden></label>
+          <span class="hint">建议 960fps、画幅尽量小、俯拍</span>
+        </div>
+        <div class="meta-line" id="analysisVideoMeta">尚未上传视频。</div>
+        <div class="form-row">
+          <label>帧率 fps<input type="number" id="analysisFps" value="960" min="1" step="1"></label>
+          <label>n_max<input type="number" id="analysisNmax" value="30" min="2" step="1"></label>
+          <label>horizon（外推帧数）<input type="number" id="analysisHorizon" value="10" min="0" step="1"></label>
+          <label>目标环半径 mm（0=不算）<input type="number" id="analysisTargetRing" value="0" min="0" step="0.1"></label>
+          <label>球检测模式
+            <select id="analysisBallMode">
+              <option value="auto">auto</option>
+              <option value="dark">dark（暗球）</option>
+              <option value="bright">bright（亮球）</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="analysisUndistort"> 分析前先做镜头去畸变（需当前标定档）</label>
+        </div>
+        <p class="note" id="analysisCalibHint">未选择标定档（分析将使用原始帧）。</p>
+        <p class="note">默认帧率由后端 probe 给出：<code>fps_reported</code> &gt; 30 时用它，否则按 960fps 处理；手机慢动作常把 960fps 写成 30/240，请对照实验设置手动核对覆盖。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>② 点选平面与钢球</h2><span class="hint">在首帧上操作</span></div>
+        <div class="picker-wrap"><canvas id="pickCanvas" width="960" height="400"></canvas></div>
+        <p class="picker-hint" id="pickHint">尚未载入视频。请先上传视频。</p>
+        <div class="row">
+          <label>平面宽 width_mm<input type="number" id="planeWidth" value="210" min="1" step="0.1"></label>
+          <label>平面高 height_mm<input type="number" id="planeHeight" value="148" min="1" step="0.1"></label>
+          <label>球半径 r px<input type="number" id="ballRadius" value="18" min="2" step="0.5"></label>
+        </div>
+        <div class="row">
+          <button type="button" class="btn ghost" id="pickUndo" disabled>撤销上一个点</button>
+          <button type="button" class="btn ghost" id="pickResetBall" disabled>重选钢球</button>
+          <button type="button" class="btn danger" id="pickReset" disabled>重选 4 角</button>
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary big" id="analyzeBtn" disabled>开始分析</button>
+          <span class="hint">角点顺序 TL → TR → BR → BL，点选后可拖动微调</span>
+        </div>
+        <div class="status-line" id="analyzeStatus"></div>
+      </div>
+    </div>
+
+    <section id="analysisResult" class="hidden">
+      <div class="result-head">
+        <h2>分析结果 <span class="badge" id="resultJobId">—</span></h2>
+        <div class="row">
+          <a id="downloadCsv" class="btn primary" href="#" download="trajectory.csv">下载 trajectory.csv</a>
+          <a id="downloadOverlay" class="btn" href="#" download="overlay.zip">下载 overlay.zip</a>
+        </div>
+      </div>
+      <div class="summary-grid" id="resultSummary"></div>
+
+      <div class="grid two-col">
+        <div class="card">
+          <div class="card-head"><h3>轨迹图（x-y，mm）</h3><span class="hint" id="trajCount"></span></div>
+          <canvas id="trajCanvas" class="plot-canvas tall"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>方向判定</h3><span class="hint">direction</span></div>
+          <p class="note" id="directionNote"></p>
+          <div class="timeline" id="directionTimeline"></div>
+          <div class="timeline-axis"><span>0 s</span><span id="directionTotal">—</span></div>
+          <div class="coverage-list" id="directionCoverage"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>速度 / 加速度曲线</h3><div class="segmented" id="methodSwitch"></div></div>
+        <div class="grid two-col">
+          <div><div class="chart-caption">速率 speed（mm/s）</div><canvas id="speedCanvas" class="plot-canvas"></canvas></div>
+          <div><div class="chart-caption">加速度模长 |a|（mm/s²）</div><canvas id="accelCanvas" class="plot-canvas"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid two-col">
+        <div class="card">
+          <div class="card-head"><h3>误差-帧数 U 型曲线</h3><span class="hint" id="bestNHint"></span></div>
+          <canvas id="ucurveCanvas" class="plot-canvas tall"></canvas>
+          <div class="legend" id="ucurveLegend"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>叠加预览帧</h3><span class="hint">点击放大</span></div>
+          <div class="preview-frames" id="previewFrames"></div>
+          <div class="notes" id="notesList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>状态表（前 30 行）</h3><span class="hint" id="tableMethodHint"></span></div>
+        <div class="scroll-x"><table class="data-table" id="statesTable"></table></div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer>LensLab · 本地工具：页面与后端同源，图片/视频不会上传到公网。标定档保存于 data/calibrations/，分析结果保存于 data/jobs/。</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

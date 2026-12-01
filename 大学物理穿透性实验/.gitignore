@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+data/videos/
+data/jobs/
+data/calibrations/*.json
+*.log
