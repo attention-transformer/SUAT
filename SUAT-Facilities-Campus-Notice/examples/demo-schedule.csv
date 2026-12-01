@@ -1,0 +1,5 @@
+﻿kind,campus,building,room,date,start,end,from,to
+room,示例校区,示例楼,101,,,,,
+room,示例校区,示例楼,102,,,,,
+slot,示例校区,示例楼,101,2026-12-01,3,4,,
+coverage,示例校区,示例楼,,,,,2026-12-01,2026-12-01

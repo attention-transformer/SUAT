@@ -1,0 +1,50 @@
+name: Deploy SUAT Facilities
+
+on:
+  push:
+    branches: [main]
+    paths: ['SUAT-Facilities-Campus-Notice/**', '!SUAT-Facilities-Campus-Notice/README.md', '.github/workflows/suat-facilities-pages.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: suat-facilities-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/configure-pages@v5
+      - name: Test classroom query and import
+        run: node --test SUAT-Facilities-Campus-Notice/tests/schedule.test.cjs
+      - name: Stage only the public app
+        shell: bash
+        run: |
+          project=SUAT-Facilities-Campus-Notice
+          dest="_site/$project"
+          mkdir -p "$dest/examples"
+          cp "$project"/{index.html,styles.css,catalog.js,schedule.js,app.js} "$dest/"
+          cp "$project/examples/demo-schedule.csv" "$dest/examples/"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

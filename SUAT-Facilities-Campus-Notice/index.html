@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="按日期、楼栋和节次查询深理工教室排课，查找书院和图书馆设施的官方说明。">
+  <meta name="color-scheme" content="light">
+  <title>深理工设施查询</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="catalog.js?v=20261201-public"></script>
+  <script defer src="schedule.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#classrooms">跳到教室查询</a>
+  <header class="site-header" id="top">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="深理工设施查询首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>深理工<span class="brand-separator" aria-hidden="true"> / </span>设施查询</span>
+      </a>
+      <nav class="main-nav" aria-label="页面导航">
+        <a href="#classrooms">教室排课</a>
+        <a href="#facilities">设施目录</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">校园设施查询</h1>
+        <p>查教室排课，找书院会议室与图书馆讨论间。</p>
+      </div>
+      <figure class="campus-art">
+        <div class="campus-art-shapes" aria-hidden="true"><span></span><span></span><span></span></div>
+        <figcaption><a href="https://www.suat-sz.edu.cn/info/1297/2143.htm" target="_blank" rel="noopener noreferrer">查看主校区官网图集</a></figcaption>
+      </figure>
+    </section>
+
+    <section class="section" id="classrooms" aria-labelledby="classroom-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="classroom-title">教室排课</h2>
+          <p id="schedule-source">导入本地课表后，按日期与节次查询。</p>
+        </div>
+        <div class="section-actions">
+          <a class="button secondary" href="examples/demo-schedule.csv" download>下载示例</a>
+          <button type="button" class="button primary" id="open-import">导入课表</button>
+        </div>
+      </div>
+      <div class="panel">
+        <form id="query-form" class="query-form" aria-label="查询教室排课">
+          <label class="field">日期<input id="date" type="date" required></label>
+          <label class="field">校区<select id="campus" required></select></label>
+          <label class="field">楼栋<select id="building" required></select></label>
+          <div class="period-group">
+            <label class="field">起始节次<select id="start-period" required></select></label>
+            <label class="field">结束节次<select id="end-period" required></select></label>
+          </div>
+          <button type="submit" class="button primary" id="query-button">查询</button>
+        </form>
+        <div class="panel-body">
+          <p class="scope-note" id="schedule-scope">结果依据排课记录。考试、临时借用与现场使用情况需向学校确认。</p>
+          <p class="query-feedback" id="query-feedback" role="status"></p>
+          <div class="table-wrap" id="result-table" role="region" aria-label="可滚动的教室排课结果" tabindex="0" hidden>
+            <table aria-label="教室排课结果" aria-describedby="schedule-scope">
+              <thead><tr><th scope="col">教室</th><th scope="col">排课状态</th><th scope="col">查到的排课节次</th></tr></thead>
+              <tbody id="room-results"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section facilities-section" id="facilities" aria-labelledby="facility-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="facility-title">设施目录</h2>
+          <p id="facility-source">学校公开的设施说明和预约入口。</p>
+        </div>
+        <div class="directory-filters">
+          <label class="field visually-hidden" for="category">设施类型</label>
+          <select id="category" aria-label="设施类型">
+            <option value="all">所有类型</option>
+            <option value="meeting">书院会议室</option>
+            <option value="discussion">图书馆讨论间</option>
+            <option value="study">自习空间</option>
+          </select>
+          <label class="field visually-hidden" for="directory-campus">设施校区</label>
+          <select id="directory-campus" aria-label="设施校区"><option value="all">所有校区</option></select>
+        </div>
+      </div>
+      <p id="facility-feedback" class="directory-feedback" role="status"></p>
+      <div id="facility-results" class="facility-grid"></div>
+      <details class="panel panel-body source-audit schedule-notes">
+        <summary>其他学校设施和官方入口</summary>
+        <ul>
+          <li>曙光书院设施页还列有墨子演讲厅、星河共享空间。先行书院设施页列有艺卉多功能厅，借用方式以各书院说明为准。 <a href="https://dcollege.suat-sz.edu.cn/zjwm/sygk1/syjsyss.htm" target="_blank" rel="noopener noreferrer">曙光书院设施</a> · <a href="https://suat-sz.edu.cn/xxsy/xxy/syss.htm" target="_blank" rel="noopener noreferrer">先行书院设施</a></li>
+          <li>神舟和奋斗者书院分别有玉衡 6 号楼、5 号楼一层多功能房改造公示。使用条件以书院发布的信息为准。 <a href="https://suat-sz.edu.cn/info/1071/4764.htm" target="_blank" rel="noopener noreferrer">玉衡 6 号楼</a> · <a href="https://www.suat-sz.edu.cn/info/1071/4762.htm" target="_blank" rel="noopener noreferrer">玉衡 5 号楼</a></li>
+          <li>学校服务平台可查看教务、后勤等入口。房间预约需在相应的官方系统中办理。 <a href="https://i.suat-sz.edu.cn/" target="_blank" rel="noopener noreferrer">学校服务平台</a></li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="shell footer-inner">
+    <span>深理工设施查询</span>
+    <div class="footer-links">
+      <a href="https://jw.suat-sz.edu.cn/" target="_blank" rel="noopener noreferrer">教务系统</a>
+      <a href="https://www.suat-sz.edu.cn/info/1571/4948.htm" target="_blank" rel="noopener noreferrer">2026 年秋季校历</a>
+      <a href="https://lib.suat-sz.edu.cn/zn/kj/kjyy.htm" target="_blank" rel="noopener noreferrer">图书馆空间预约</a>
+    </div>
+  </div></footer>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-heading">
+      <h2 id="import-title">导入课表</h2>
+      <form method="dialog"><button type="submit" class="button secondary compact">关闭</button></form>
+    </div>
+    <p>请选择按模板整理的 UTF-8 CSV 或 JSON。浏览器在本地读取文件，刷新会清除导入的数据。</p>
+    <p>示例只用于练习。导入后选择 2026-12-01、示例校区、示例楼、第 3–4 节，试查两个示例房间。</p>
+    <form id="import-form">
+      <label class="field">选择文件<input type="file" id="import-file" accept=".csv,.json,text/csv,application/json" required></label>
+      <p id="import-error" role="alert" class="import-error" hidden></p>
+      <div class="dialog-actions">
+        <button type="submit" class="button primary" id="import-submit">导入</button>
+        <a class="button secondary" download="深理工课表导入模板.csv" href="data:text/csv;charset=utf-8,%EF%BB%BFkind%2Ccampus%2Cbuilding%2Croom%2Cdate%2Cstart%2Cend%2Cfrom%2Cto%0A">下载 CSV 表头</a>
+        <a class="button secondary" href="examples/demo-schedule.csv" download>下载示例</a>
+        <button type="button" class="button secondary" id="reset-schedule" hidden>清除已导入课表</button>
+      </div>
+    </form>
+    <details class="import-help">
+      <summary>字段与示例</summary>
+      <p>CSV 包含 <code>room</code>（房间）、<code>slot</code>（占用节次）和 <code>coverage</code>（已核实排课覆盖范围）三种记录。只有确认楼栋对应日期的课程排课完整时，才填写 <code>coverage</code>。</p>
+      <pre><code>kind,campus,building,room,date,start,end,from,to
+room,示例校区,示例楼,101,,,,,
+slot,示例校区,示例楼,101,2026-12-01,3,4,,
+coverage,示例校区,示例楼,,,,,2026-12-01,2026-12-01</code></pre>
+      <p>JSON 的顶层字段为 <code>rooms</code>、<code>slots</code> 和 <code>coverage</code>，每个字段是记录数组。日期格式为 <code>YYYY-MM-DD</code>，节次填写 1 至 12 的整数。</p>
+    </details>
+  </dialog>
+  <noscript><p class="shell">请开启 JavaScript 以使用设施查询。</p></noscript>
+</body>
+</html>
