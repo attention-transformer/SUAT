@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="按日期、楼栋和节次查询深理工教室排课，查找书院和图书馆设施的官方说明。">
+  <meta name="description" content="按当前时段查询深理工教室排课，按用途筛选书院场地与图书馆空间。">
   <meta name="color-scheme" content="light">
   <title>深理工设施查询</title>
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="catalog.js?v=20261201-public"></script>
-  <script defer src="schedule.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=20261202-public">
+  <script defer src="catalog.js?v=20261202-public"></script>
+  <script defer src="directory.js?v=20261202-public"></script>
+  <script defer src="schedule.js?v=20261202-public"></script>
+  <script defer src="app.js?v=20261202-public"></script>
 </head>
 <body>
   <a class="skip-link" href="#classrooms">跳到教室查询</a>
@@ -30,7 +31,11 @@
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
         <h1 id="page-title">校园设施查询</h1>
-        <p>查教室排课，找书院会议室与图书馆讨论间。</p>
+        <p>查教室排课，找书院会议室、多功能厅和图书馆讨论间。</p>
+        <div class="hero-actions">
+          <a class="button hero-primary" href="#classrooms">查教室排课</a>
+          <a class="button hero-secondary" href="#facilities">找小组场地</a>
+        </div>
       </div>
       <figure class="campus-art">
         <div class="campus-art-shapes" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -42,7 +47,7 @@
       <div class="section-heading">
         <div>
           <h2 id="classroom-title">教室排课</h2>
-          <p id="schedule-source">导入本地课表后，按日期与节次查询。</p>
+          <p id="schedule-source">导入课表后查询。文件只在当前浏览器页面处理。</p>
         </div>
         <div class="section-actions">
           <a class="button secondary" href="examples/demo-schedule.csv" download>下载示例</a>
@@ -50,6 +55,13 @@
         </div>
       </div>
       <div class="panel">
+        <div class="quick-query" role="group" aria-label="快捷查询教室排课">
+          <button type="button" class="button secondary" id="schedule-now" aria-pressed="false">现在</button>
+          <button type="button" class="button secondary" id="schedule-next-two-hours" aria-pressed="false">未来两小时</button>
+          <button type="button" class="button secondary" id="schedule-today" aria-pressed="true">今天全天</button>
+          <button type="button" class="button secondary" id="schedule-tomorrow" aria-pressed="false">明天全天</button>
+          <p class="quick-query-note" id="quick-query-note" hidden></p>
+        </div>
         <form id="query-form" class="query-form" aria-label="查询教室排课">
           <label class="field">日期<input id="date" type="date" required></label>
           <label class="field">校区<select id="campus" required></select></label>
@@ -61,14 +73,29 @@
           <button type="submit" class="button primary" id="query-button">查询</button>
         </form>
         <div class="panel-body">
-          <p class="scope-note" id="schedule-scope">结果依据排课记录。考试、临时借用与现场使用情况需向学校确认。</p>
+          <p class="scope-note" id="schedule-scope">结果来自你导入的课表。考试、临时借用和现场使用情况以学校最新安排为准。</p>
+          <p class="date-note" id="date-note" hidden></p>
           <p class="query-feedback" id="query-feedback" role="status"></p>
+          <div class="schedule-result-filters" id="schedule-result-filters" hidden>
+            <label class="field">查找房间<input id="room-search" type="search" placeholder="输入房间号" autocomplete="off"></label>
+            <label class="field">排课状态<select id="schedule-status">
+              <option value="all">全部状态</option>
+              <option value="unlisted">课表未排课</option>
+              <option value="occupied">有排课</option>
+              <option value="unknown">数据不足</option>
+            </select></label>
+          </div>
+          <p class="result-count" id="room-count" role="status" hidden></p>
           <div class="table-wrap" id="result-table" role="region" aria-label="可滚动的教室排课结果" tabindex="0" hidden>
             <table aria-label="教室排课结果" aria-describedby="schedule-scope">
-              <thead><tr><th scope="col">教室</th><th scope="col">排课状态</th><th scope="col">查到的排课节次</th></tr></thead>
+              <thead><tr><th scope="col">教室</th><th scope="col">排课状态</th><th scope="col">查到的排课节次</th><th scope="col" id="next-period-heading">之后查到的首节课</th></tr></thead>
               <tbody id="room-results"></tbody>
             </table>
           </div>
+          <details id="schedule-notes" class="schedule-notes" hidden>
+            <summary>查看快捷查询适用范围</summary>
+            <div id="schedule-details"></div>
+          </details>
         </div>
       </div>
     </section>
@@ -76,31 +103,68 @@
     <section class="section facilities-section" id="facilities" aria-labelledby="facility-title">
       <div class="section-heading">
         <div>
-          <h2 id="facility-title">设施目录</h2>
-          <p id="facility-source">学校公开的设施说明和预约入口。</p>
-        </div>
-        <div class="directory-filters">
-          <label class="field visually-hidden" for="category">设施类型</label>
-          <select id="category" aria-label="设施类型">
-            <option value="all">所有类型</option>
-            <option value="meeting">书院会议室</option>
-            <option value="discussion">图书馆讨论间</option>
-            <option value="study">自习空间</option>
-          </select>
-          <label class="field visually-hidden" for="directory-campus">设施校区</label>
-          <select id="directory-campus" aria-label="设施校区"><option value="all">所有校区</option></select>
+          <h2 id="facility-title">找场地</h2>
+          <p id="facility-source">场地来源、预约入口和使用限制。</p>
         </div>
       </div>
+      <form class="panel facility-query" id="facility-query" aria-label="筛选场地">
+        <div class="directory-filters">
+          <label class="field">类型<select id="category">
+              <option value="all">所有类型</option>
+              <option value="meeting">书院会议室</option>
+              <option value="multipurpose">多功能厅／房</option>
+              <option value="lecture">演讲厅</option>
+              <option value="activity">活动室</option>
+              <option value="discussion">图书馆讨论间</option>
+              <option value="study">自习空间</option>
+            </select></label>
+          <label class="field">校区<select id="directory-campus"><option value="all">所有校区</option></select></label>
+          <label class="field">书院<select id="directory-college">
+              <option value="all">不限书院</option>
+              <option>曙光书院</option><option>袁庚书院</option><option>先行书院</option>
+              <option>神舟书院</option><option>奋斗者书院</option>
+            </select></label>
+          <label class="field">用途<select id="directory-purpose">
+              <option value="all">不限用途</option>
+              <option value="discussion">小组讨论</option>
+              <option value="event">团体活动</option>
+              <option value="study">自习</option>
+            </select></label>
+          <label class="field">人数<input id="directory-people" type="number" min="1" step="1" inputmode="numeric" placeholder="不限人数" aria-describedby="facility-intent"></label>
+          <label class="field">计划日期<input id="directory-date" type="date" aria-describedby="facility-intent"></label>
+          <label class="field">计划时间<input id="directory-time" type="time" aria-describedby="facility-intent"></label>
+        </div>
+        <p class="scope-note facility-intent" id="facility-intent">填写人数后，只显示已知容量足够的场地。计划日期与时间供分享，空闲时段请在官方系统核对。</p>
+        <div class="facility-query-actions">
+          <button type="button" class="button primary" id="facility-share">分享查询条件</button>
+          <button type="reset" class="button secondary">清除筛选</button>
+        </div>
+      </form>
       <p id="facility-feedback" class="directory-feedback" role="status"></p>
       <div id="facility-results" class="facility-grid"></div>
       <details class="panel panel-body source-audit schedule-notes">
-        <summary>其他学校设施和官方入口</summary>
+        <summary>各校内入口的核验结果</summary>
         <ul>
-          <li>曙光书院设施页还列有墨子演讲厅、星河共享空间。先行书院设施页列有艺卉多功能厅，借用方式以各书院说明为准。 <a href="https://dcollege.suat-sz.edu.cn/zjwm/sygk1/syjsyss.htm" target="_blank" rel="noopener noreferrer">曙光书院设施</a> · <a href="https://suat-sz.edu.cn/xxsy/xxy/syss.htm" target="_blank" rel="noopener noreferrer">先行书院设施</a></li>
-          <li>神舟和奋斗者书院分别有玉衡 6 号楼、5 号楼一层多功能房改造公示。使用条件以书院发布的信息为准。 <a href="https://suat-sz.edu.cn/info/1071/4764.htm" target="_blank" rel="noopener noreferrer">玉衡 6 号楼</a> · <a href="https://www.suat-sz.edu.cn/info/1071/4762.htm" target="_blank" rel="noopener noreferrer">玉衡 5 号楼</a></li>
-          <li>学校服务平台可查看教务、后勤等入口。房间预约需在相应的官方系统中办理。 <a href="https://i.suat-sz.edu.cn/" target="_blank" rel="noopener noreferrer">学校服务平台</a></li>
+          <li>先行书院小程序「功能房预约」已核实可查看鸿蒙会议室和艺卉多功能厅的可选时段。艺卉仅限团体活动。网页直达该页的链接待核实。</li>
+          <li>袁庚书院公众号提供腾讯文档「功能房预约」。在公众号回复「功能房」后，选择光华会议室、雅文弈舍或四海书吧分表。</li>
+          <li>曙光小程序的「我的预约」显示预约记录，未看到发起场地预约的按钮。神舟和奋斗者暂未核实学生预约入口。</li>
+          <li>校级微信服务平台搜索「会议室」「多功能厅」「场地」无结果。企业微信的会议室列表中，测试账号未看到书院场地。 <a href="https://i.suat-sz.edu.cn/" target="_blank" rel="noopener noreferrer">校内服务平台</a></li>
         </ul>
       </details>
+      <dialog id="facility-copy-dialog" aria-labelledby="facility-copy-title">
+        <div class="dialog-heading">
+          <h2 id="facility-copy-title"></h2>
+          <form method="dialog"><button type="submit" class="button secondary compact">关闭</button></form>
+        </div>
+        <p id="facility-copy-note"></p>
+        <div class="facility-copy-panel">
+          <label class="field">复制内容<textarea id="facility-copy-text" rows="5"></textarea></label>
+          <div class="dialog-actions">
+            <button type="button" class="button primary" id="facility-copy-button">复制</button>
+          </div>
+        </div>
+        <p id="facility-copy-status" class="facility-action-status" role="status"></p>
+      </dialog>
     </section>
   </main>
 
@@ -118,8 +182,7 @@
       <h2 id="import-title">导入课表</h2>
       <form method="dialog"><button type="submit" class="button secondary compact">关闭</button></form>
     </div>
-    <p>请选择按模板整理的 UTF-8 CSV 或 JSON。浏览器在本地读取文件，刷新会清除导入的数据。</p>
-    <p>示例只用于练习。导入后选择 2026-12-01、示例校区、示例楼、第 3–4 节，试查两个示例房间。</p>
+    <p>请选择按模板整理的 UTF-8 CSV 或 JSON。导入只在当前页面生效，刷新会清除已导入的课表。</p>
     <form id="import-form">
       <label class="field">选择文件<input type="file" id="import-file" accept=".csv,.json,text/csv,application/json" required></label>
       <p id="import-error" role="alert" class="import-error" hidden></p>

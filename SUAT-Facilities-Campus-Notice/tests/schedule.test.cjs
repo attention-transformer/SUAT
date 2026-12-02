@@ -97,3 +97,49 @@ test('duplicate schedule and room rows do not duplicate rooms or periods', () =>
   assert.deepEqual(result.rooms, [room]);
   assert.deepEqual(result.slots, [slot]);
 });
+
+test('the next recorded class is for the same room and date, without implying complete coverage', () => {
+  const schedule = globalThis.CampusSchedule;
+  const room = { campus: '主校区', building: 'A', room: '201' };
+  const date = '2026-12-02';
+  const next = { ...room, date, start: 5, end: 6 };
+  const data = { slots: [
+    { ...room, date, start: 1, end: 2 },
+    { ...room, date, start: 8, end: 8 },
+    next,
+    { ...room, date, building: 'B', start: 4, end: 4 },
+    { ...room, date: '2026-12-03', start: 4, end: 4 },
+  ] };
+  const query = { campus: room.campus, building: room.building, date, start: 3, end: 3, includeNext: true };
+
+  assert.deepEqual(schedule.queryRooms(data, query), [{ room: room.room, status: 'unknown', slots: [], next }]);
+  assert.equal(schedule.queryRooms(data, { ...query, start: 8, end: 8 })[0].next, null);
+});
+
+test('clock windows use Shenzhen local time and handle the end of day', () => {
+  const schedule = globalThis.CampusSchedule;
+  assert.deepEqual(schedule.classroomClockWindow(new Date('2026-12-02T00:29:00Z'), 120), {
+    date: '2026-12-02', startMinute: 509, endMinute: 629,
+  });
+  assert.deepEqual(schedule.classroomClockWindow(new Date('2026-12-02T15:55:30Z'), 120), {
+    date: '2026-12-02', startMinute: 1435, endMinute: 1440,
+  });
+  assert.equal(schedule.classroomClockWindow(new Date('2026-12-02T16:00:00Z'), 1).date, '2026-12-03');
+});
+
+test('clock queries include an ongoing double period during its break, and distinguish unknown rooms', () => {
+  const schedule = globalThis.CampusSchedule;
+  const room = { campus: '主校区', building: 'A', room: '201' };
+  const date = '2026-12-02';
+  const double = { ...room, date, start: 1, end: 2 };
+  const later = { ...room, date, start: 3, end: 4 };
+  const other = { ...room, room: '202', date, start: 1, end: 1 };
+  const data = { slots: [double, other, later] };
+  const clock = schedule.classroomClockWindow(new Date('2026-12-02T01:10:00Z'), 1);
+  const query = { campus: room.campus, building: room.building, date, start: 1, end: 12, includeNext: true, clock };
+  assert.deepEqual(schedule.queryRooms(data, query), [
+    { room: room.room, status: 'occupied', slots: [double], next: later },
+    { room: other.room, status: 'unknown', slots: [], next: null },
+  ]);
+  assert.equal(schedule.getClassroomPeriod(12).endMinute, 1285);
+});

@@ -12,19 +12,30 @@
   const feedback = $('query-feedback');
   const results = $('room-results');
   const resultTable = $('result-table');
+  const roomSearch = $('room-search');
+  const statusSelect = $('schedule-status');
+  const resultFilters = $('schedule-result-filters');
+  const roomCount = $('room-count');
+  const dayButtons = [$('schedule-today'), $('schedule-tomorrow')];
+  const clockButtons = new Map([[$('schedule-now'), 1], [$('schedule-next-two-hours'), 120]]);
+  const quickButtons = [...clockButtons.keys(), ...dayButtons];
+  const quickQueryNote = $('quick-query-note');
   const dialog = $('import-dialog');
   const importForm = $('import-form');
   const importError = $('import-error');
 
   const statusLabels = {
     occupied: '有排课',
-    unlisted: '未查询到排课',
+    unlisted: '课表未排课',
     unknown: '数据不足',
   };
-  const statusOrder = { unlisted: 0, occupied: 1, unknown: 2 };
-  const typeLabels = { meeting: '书院会议室', discussion: '图书馆讨论间', study: '自习空间' };
+  const statusOrder = { unlisted: 0, unknown: 1, occupied: 2 };
   const roomSort = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' });
   const emptyData = { rooms: [], slots: [], coverage: [] };
+  const clockSource = schedule?.classroomClockSource;
+  const initialDataLabel = '导入本地课表后，按日期或节次查询。';
+  const clockFirstDate = '2026-08-24';
+  const clockLastDate = '2026-12-15';
 
   function element(tag, text, className) {
     const el = document.createElement(tag);
@@ -53,16 +64,20 @@
     select.disabled = choices.length === 0;
   }
 
-  function todayInChina() {
-    const parts = new Intl.DateTimeFormat('en-GB', {
+  function dateInChina(dayOffset) {
+    const day = new Date(Date.now() + dayOffset * 86_400_000);
+    const parts = new Intl.DateTimeFormat('zh-CN', {
       year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Shanghai',
-    }).formatToParts(new Date());
-    const pick = (key) => parts.find((part) => part.type === key).value;
-    return `${pick('year')}-${pick('month')}-${pick('day')}`;
+    }).formatToParts(day);
+    return ['year', 'month', 'day'].map((type) => parts.find((part) => part.type === type).value).join('-');
   }
 
-  const emptyDataLabel = '导入本地课表后，按日期与节次查询。';
   let data = emptyData;
+  let foundRooms = [];
+  let showBuilding = false;
+  let showNextPeriod = false;
+  let showLessonTimes = false;
+  let activeClockButton = null;
 
   function buildingNames() {
     return uniqueSorted(data.rooms.filter((room) => room.campus === campusSelect.value)
@@ -75,6 +90,8 @@
     if (choices.length > 1) choices.unshift(['*', '所有楼栋']);
     replaceOptions(buildingSelect, choices, '*');
     $('query-button').disabled = !schedule || choices.length === 0;
+    dayButtons.forEach((button) => { button.disabled = $('query-button').disabled; });
+    syncClockButtons();
   }
 
   function syncQueryInputs() {
@@ -88,11 +105,67 @@
       ? '结束节次应等于或晚于起始节次。' : '');
   }
 
-  function showQuery(message = '') {
-    results.replaceChildren();
-    resultTable.hidden = true;
+  function periodLabel({ start, end }) {
+    return start === end ? `第 ${start} 节` : `第 ${start}–${end} 节`;
+  }
+
+  function canUseOfficialClock(date) {
+    return Boolean(clockSource && data.rooms.length && campusSelect.value === clockSource.campus
+      && date >= clockFirstDate && date <= clockLastDate);
+  }
+
+  function syncClockButtons() {
+    const canUseClock = !$('query-button').disabled && canUseOfficialClock(dateInChina(0));
+    for (const button of clockButtons.keys()) button.disabled = !canUseClock;
+    quickQueryNote.hidden = canUseClock;
+    quickQueryNote.textContent = data === emptyData
+      ? '先导入课表。'
+      : '按时钟查询仅适用于主校区 2026 年秋季的已核对日期，其余范围可按日期和节次查询。';
+  }
+
+  function formatClock(minutes) {
+    return [Math.floor(minutes / 60), minutes % 60].map((value) => String(value).padStart(2, '0')).join(':');
+  }
+
+  function renderRoomResults() {
+    const search = roomSearch.value.normalize('NFKC').trim().toLowerCase();
+    const visibleRooms = foundRooms.filter((room) => (statusSelect.value === 'all' || statusSelect.value === room.status)
+      && room.room.normalize('NFKC').toLowerCase().includes(search));
+    const fragment = document.createDocumentFragment();
+    for (const record of visibleRooms) {
+      const tr = element('tr');
+      const name = element('th', record.room);
+      name.scope = 'row';
+      if (showBuilding) name.append(element('div', record.building, 'room-building'));
+      const status = element('td');
+      status.append(element('span', statusLabels[record.status], `tag tag-${record.status}`));
+      const periods = [...new Set(record.slots.map(periodLabel))].join('、');
+      tr.append(name, status, element('td', periods || '—'));
+      if (showNextPeriod) {
+        const next = record.next
+          ? [showLessonTimes && schedule.getClassroomPeriod(record.next.start).start, periodLabel(record.next)]
+            .filter(Boolean).join(' · ')
+          : '—';
+        tr.append(element('td', next, 'next-period'));
+      }
+      fragment.append(tr);
+    }
+    results.replaceChildren(fragment);
+    resultTable.hidden = visibleRooms.length === 0;
+    resultFilters.hidden = foundRooms.length === 0;
+    roomCount.hidden = foundRooms.length === 0 || visibleRooms.length === foundRooms.length;
+    roomCount.textContent = visibleRooms.length
+      ? `显示 ${visibleRooms.length} / ${foundRooms.length} 处场地。`
+      : '没有符合当前房间号和排课状态的结果。';
+  }
+
+  function showQuery(message = '', clock = null) {
+    foundRooms = [];
+    const dateNote = $('date-note');
+    dateNote.hidden = true;
     if (data.rooms.length === 0 || !schedule) {
-      feedback.textContent = message || '可以先下载示例，或从下方设施目录进入官方预约。';
+      feedback.textContent = message || '导入自己的课表，或先下载示例体验。';
+      renderRoomResults();
       return;
     }
 
@@ -101,39 +174,39 @@
       date: dateInput.value,
       start: Number(startSelect.value),
       end: Number(endSelect.value),
+      clock,
     };
+    if (clock && !periodsForClock(clock).length && dateNote.hidden) {
+      dateNote.textContent = '这个时段没有常规单节课开始或进行。连堂及现场开放情况请结合下方排课结果与学校最新安排。';
+      dateNote.hidden = false;
+    }
     const buildings = buildingSelect.value === '*' ? buildingNames() : [buildingSelect.value];
-    let found;
+    showBuilding = buildings.length > 1;
+    showNextPeriod = Boolean(clock || filters.end < 12);
+    showLessonTimes = canUseOfficialClock(filters.date);
+    $('next-period-heading').hidden = !showNextPeriod;
     try {
-      found = buildings.flatMap((building) => schedule.queryRooms(data, { ...filters, building })
+      foundRooms = buildings.flatMap((building) => schedule.queryRooms(data, { ...filters, building, includeNext: true })
         .map((room) => ({ ...room, building })));
     } catch (error) {
       feedback.textContent = error.message;
+      renderRoomResults();
       return;
     }
-    found.sort((a, b) => statusOrder[a.status] - statusOrder[b.status]
+    foundRooms.sort((a, b) => statusOrder[a.status] - statusOrder[b.status]
       || roomSort.compare(a.building, b.building) || roomSort.compare(a.room, b.room));
-
-    const fragment = document.createDocumentFragment();
-    for (const record of found) {
-      const tr = element('tr');
-      const name = element('th', record.room);
-      name.scope = 'row';
-      if (buildings.length > 1) name.append(element('div', record.building, 'room-building'));
-      const status = element('td');
-      status.append(element('span', statusLabels[record.status], `tag tag-${record.status}`));
-      const periods = [...new Set(record.slots.map(({ start, end }) => (
-        start === end ? `第 ${start} 节` : `第 ${start}–${end} 节`
-      )))].join('、');
-      tr.append(name, status, element('td', periods || '—'));
-      fragment.append(tr);
-    }
-    results.replaceChildren(fragment);
-    resultTable.hidden = found.length === 0;
+    renderRoomResults();
     const scope = buildingSelect.value === '*' ? '所有楼栋' : buildingSelect.value;
-    const periodText = filters.start === filters.end ? `第 ${filters.start} 节` : `第 ${filters.start}–${filters.end} 节`;
-    const known = found.filter(({ status }) => status === 'occupied').length;
-    const countText = `${filters.date} · ${scope} · ${periodText} · ${found.length} 处场地，${known} 处查到排课。`;
+    const counts = { unlisted: 0, occupied: 0, unknown: 0 };
+    for (const room of foundRooms) counts[room.status] += 1;
+    const known = `${counts.occupied} 处有排课 · ${counts.unlisted} 处课表未排课 · ${counts.unknown} 处数据不足`;
+    let selectedTime = periodLabel(filters);
+    if (clock) {
+      const start = formatClock(clock.startMinute);
+      selectedTime = clockButtons.get(activeClockButton) === 1
+        ? `北京时间 ${start}` : `北京时间 ${start}–${formatClock(clock.endMinute)}`;
+    }
+    const countText = `${filters.date} · ${scope} · ${selectedTime} · ${known}`;
     feedback.textContent = message ? `${message} ${countText}` : countText;
   }
 
@@ -142,20 +215,83 @@
     $('schedule-source').textContent = label;
     $('reset-schedule').hidden = data === emptyData;
     syncQueryInputs();
-    showQuery(message);
+    refreshQuery(message);
   }
 
-  dateInput.value = todayInChina();
+  function updateQuickButtons(activeButton) {
+    quickButtons.forEach((button) => button.setAttribute('aria-pressed', String(button === activeButton)));
+  }
+
+  function useAllDay(dayOffset) {
+    activeClockButton = null;
+    dateInput.value = dateInChina(dayOffset);
+    startSelect.value = '1';
+    endSelect.value = '12';
+    validatePeriods();
+    updateQuickButtons(dayButtons[dayOffset]);
+  }
+
+  function periodsForClock(clock) {
+    return periodOptions.map(([index]) => index).filter((index) => {
+      const period = schedule.getClassroomPeriod(index);
+      return period.startMinute < clock.endMinute && clock.startMinute < period.endMinute;
+    });
+  }
+
+  function refreshQuery(message = '') {
+    if (!activeClockButton) {
+      showQuery(message);
+      return;
+    }
+    const clock = schedule.classroomClockWindow(new Date(), clockButtons.get(activeClockButton));
+    if (!canUseOfficialClock(clock.date)) {
+      useAllDay(0);
+      showQuery(message);
+      return;
+    }
+    const periods = periodsForClock(clock);
+    dateInput.value = clock.date;
+    startSelect.value = periods[0] || '1';
+    endSelect.value = periods.at(-1) || '12';
+    validatePeriods();
+    updateQuickButtons(activeClockButton);
+    showQuery(message, clock);
+  }
+
   const periodOptions = Array.from({ length: 12 }, (_, i) => [String(i + 1), `第 ${i + 1} 节`]);
-  replaceOptions(startSelect, periodOptions, '3');
-  replaceOptions(endSelect, periodOptions, '4');
+  replaceOptions(startSelect, periodOptions, '1');
+  replaceOptions(endSelect, periodOptions, '12');
+  useAllDay(0);
+  dayButtons.forEach((button, dayOffset) => button.addEventListener('click', () => {
+    useAllDay(dayOffset);
+    showQuery();
+  }));
+  for (const button of clockButtons.keys()) {
+    button.addEventListener('click', () => {
+      activeClockButton = button;
+      refreshQuery();
+    });
+  }
   $('query-form').addEventListener('submit', (event) => {
     event.preventDefault();
+    activeClockButton = null;
+    updateQuickButtons(null);
     showQuery();
   });
-  startSelect.addEventListener('change', validatePeriods);
-  endSelect.addEventListener('change', validatePeriods);
-  campusSelect.addEventListener('change', syncBuildings);
+  [dateInput, startSelect, endSelect].forEach((input) => input.addEventListener('change', () => {
+    activeClockButton = null;
+    validatePeriods();
+    updateQuickButtons(null);
+  }));
+  campusSelect.addEventListener('change', () => {
+    syncBuildings();
+    if ($('query-form').checkValidity()) refreshQuery();
+  });
+  buildingSelect.addEventListener('change', () => {
+    if ($('query-form').checkValidity()) refreshQuery();
+  });
+  roomSearch.addEventListener('input', renderRoomResults);
+  statusSelect.addEventListener('change', renderRoomResults);
 
   $('open-import').disabled = !schedule;
   $('open-import').addEventListener('click', () => {
@@ -188,39 +324,155 @@
     }
   });
   $('reset-schedule').addEventListener('click', () => {
-    setData(emptyData, '已清除导入的课表。', emptyDataLabel);
+    setData(emptyData, '已清除导入的课表。', initialDataLabel);
     dialog.close();
   });
-  setData(emptyData, '', emptyDataLabel);
+  if (clockSource) {
+    const source = element('p');
+    source.append(`主校区 ${clockFirstDate} 至 ${clockLastDate} 的快捷查询使用北京时间。节次于 ${clockSource.verifiedOn} 核对，查询只使用你导入的课表。 `,
+      externalLink('https://jw.suat-sz.edu.cn/', '教务系统 · 我的课表'));
+    $('schedule-details').append(source);
+    $('schedule-notes').hidden = false;
+  }
+  setData(emptyData, '', initialDataLabel);
 
-  const category = $('category');
-  const directoryCampus = $('directory-campus');
+  const directory = globalThis.CampusDirectory;
+  const directoryForm = $('facility-query');
+  const directoryControls = {
+    category: $('category'), campus: $('directory-campus'), college: $('directory-college'),
+    purpose: $('directory-purpose'), people: $('directory-people'), date: $('directory-date'),
+    time: $('directory-time'),
+  };
+  const typeLabels = {
+    meeting: '书院会议室', multipurpose: '多功能厅／房', lecture: '演讲厅', activity: '活动室',
+    discussion: '图书馆讨论间', study: '自习空间',
+  };
+  const bookingLabels = {
+    online: '官方网页预约', wechat: '微信小程序预约', unconfirmed: '预约方式待确认',
+    planned: '改造公示 · 开放待核实', 'walk-in': '现场使用',
+  };
+  const bookingOrder = { online: 0, wechat: 0, 'walk-in': 1, unconfirmed: 2, planned: 3 };
+  const copyDialog = $('facility-copy-dialog');
+  const copyField = $('facility-copy-text');
+  const copyStatus = $('facility-copy-status');
   const campuses = uniqueSorted(catalog.spaces.map((space) => space.campus));
-  replaceOptions(directoryCampus, [['all', '所有校区'], ...campuses.map((campus) => [campus, campus])], 'all');
-  if (catalog.verifiedOn) $('facility-source').textContent = `公开设施说明和预约入口 · ${catalog.verifiedOn} 核对`;
+  replaceOptions(directoryControls.campus, [['all', '所有校区'], ...campuses.map((campus) => [campus, campus])], 'all');
+  if (catalog.verifiedOn) $('facility-source').textContent = `场地来源、预约入口和使用限制 · 最近核对 ${catalog.verifiedOn}`;
+
+  function directoryCriteria() {
+    const fields = Object.entries(directoryControls).map(([name, input]) => [name, input.value]);
+    return directory.readQuery(new URLSearchParams(fields));
+  }
+
+  function openCopyDialog(title, note, value, editable = false) {
+    $('facility-copy-title').textContent = title;
+    $('facility-copy-note').textContent = note;
+    copyStatus.textContent = '';
+    copyField.value = value;
+    copyField.readOnly = !editable;
+    copyDialog.showModal();
+    copyField.focus();
+    if (!editable) copyField.select();
+  }
+
+  function shareDirectory() {
+    if (!directoryForm.reportValidity()) return;
+    const criteria = directoryCriteria();
+    if (location.protocol === 'https:' || (location.protocol === 'http:'
+      && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname))) {
+      openCopyDialog('分享查询条件', '对方打开链接会看到相同的查询条件。', directory.shareUrl(location.href, criteria));
+      return;
+    }
+    const selections = ['category', 'campus', 'college', 'purpose']
+      .filter((key) => criteria[key] !== 'all')
+      .map((key) => directoryControls[key].selectedOptions[0].textContent);
+    const parts = [
+      ...selections, criteria.people && `${criteria.people} 人`,
+      [criteria.date, criteria.time].filter(Boolean).join(' '),
+    ].filter(Boolean);
+    openCopyDialog('分享查询条件', '这是本机预览。复制查询条件给同学，公开部署后可以分享带筛选条件的网址。',
+      `深理工场地查询 · ${parts.join(' · ') || '全部场地'}`);
+  }
 
   function renderDirectory() {
-    const filtered = catalog.spaces.filter((space) => (category.value === 'all' || space.type === category.value)
-      && (directoryCampus.value === 'all' || space.campus === directoryCampus.value));
+    const criteria = directoryCriteria();
+    const filtered = directory.filterSpaces(catalog.spaces, criteria).sort((a, b) => (
+      (bookingOrder[a.status] ?? 2) - (bookingOrder[b.status] ?? 2)
+    ));
     const fragment = document.createDocumentFragment();
     for (const space of filtered) {
       const card = element('article', undefined, 'facility-card');
       card.dataset.type = space.type;
+      const status = space.status || (space.bookingUrl ? 'online' : 'unconfirmed');
+      card.dataset.status = status;
       const heading = element('header');
       heading.append(element('span', typeLabels[space.type], 'facility-type'), element('h3', space.name));
-      const site = element('p', [space.campus, space.building].filter(Boolean).join(' · '), 'facility-location');
+      const site = element('p', [...new Set([space.campus, space.college, space.building].filter(Boolean))].join(' · '),
+        'facility-location');
+      const meta = element('p', [bookingLabels[status], space.capacity ? `可容纳 ${space.capacity} 人` : '容量待确认']
+        .filter(Boolean).join(' · '), 'facility-meta');
       const description = element('p', space.description, 'facility-description');
+      if (space.bookingNote) description.append(element('span', space.bookingNote, 'facility-booking-note'));
+      if (space.wechatPath) description.append(element('span', space.wechatPath, 'facility-booking-note'));
       const actions = element('div', undefined, 'facility-actions');
-      if (space.bookingUrl) actions.append(externalLink(space.bookingUrl, '进入预约系统', 'button primary'));
-      actions.append(externalLink(space.sourceUrl, space.sourceLabel || '查看官方说明'));
-      card.append(heading, site, description, actions);
+      if (space.bookingUrl) {
+        actions.append(externalLink(space.bookingUrl, space.bookingLabel || '查看官方预约', 'button primary'));
+      } else if (space.wechatPath) {
+        const howToBook = element('button', '复制微信预约路径', 'button secondary');
+        howToBook.type = 'button';
+        howToBook.addEventListener('click', () => openCopyDialog('微信预约路径',
+          '请在微信按下方步骤打开场地，并查看可选时段。', space.wechatPath));
+        actions.append(howToBook);
+      }
+      const sources = element('div', undefined, 'facility-source-links');
+      if (space.sourceUrl) sources.append(externalLink(space.sourceUrl, space.sourceLabel || '查看官方说明'));
+      const checkedOn = space.verifiedOn || catalog.verifiedOn;
+      if (checkedOn) sources.append(element('span', [space.verificationLabel, `${checkedOn} 核对`].filter(Boolean).join(' · ')));
+      const report = element('button', '信息有误', 'facility-report');
+      report.type = 'button';
+      report.setAttribute('aria-label', `反馈${space.name}的信息`);
+      report.addEventListener('click', () => openCopyDialog('反馈场地信息',
+        '补充正确内容后，复制给项目维护者。这个页面没有自动发送反馈。',
+        [`场地：${space.name}`, space.campus && `校区：${space.campus}`, '需要更正的内容：', '可核对的来源或发现时间：']
+          .filter(Boolean).join('\n'), true));
+      sources.append(report);
+      card.append(heading, site, meta, description, actions, sources);
       fragment.append(card);
     }
     $('facility-results').replaceChildren(fragment);
-    $('facility-feedback').textContent = filtered.length ? `${filtered.length} 处设施` : '当前筛选下没有已核实的设施。';
+    const empty = criteria.people
+      ? '没有已知容量符合条件的场地。清除人数条件可查看容量待确认的场地。'
+      : '当前筛选没有匹配场地，可以调整书院、类型或用途。';
+    $('facility-feedback').textContent = filtered.length ? `找到 ${filtered.length} 处场地` : empty;
   }
 
-  category.addEventListener('change', renderDirectory);
-  directoryCampus.addEventListener('change', renderDirectory);
+  const savedCriteria = directory.readQuery(location.search);
+  for (const [key, input] of Object.entries(directoryControls)) {
+    const value = savedCriteria[key];
+    if (input.tagName !== 'SELECT' || [...input.options].some((option) => option.value === value)) {
+      input.value = value ?? '';
+    }
+  }
+  directoryForm.addEventListener('submit', (event) => event.preventDefault());
+  directoryForm.addEventListener('input', renderDirectory);
+  directoryForm.addEventListener('reset', () => {
+    const url = new URL(location.href);
+    for (const key of Object.keys(directoryControls)) {
+      if (url.searchParams.has(key)) url.searchParams.delete(key);
+    }
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+    requestAnimationFrame(renderDirectory);
+  });
+  $('facility-share').addEventListener('click', shareDirectory);
+  $('facility-copy-button').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copyField.value);
+      copyStatus.textContent = '已复制。';
+    } catch {
+      copyField.focus();
+      copyField.select();
+      copyStatus.textContent = '请按 Ctrl+C，或长按选中的文字进行复制。';
+    }
+  });
   renderDirectory();
 })();

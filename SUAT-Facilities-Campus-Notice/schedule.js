@@ -3,6 +3,36 @@
 
   const csvColumns = ['kind', 'campus', 'building', 'room', 'date', 'start', 'end', 'from', 'to'];
   const names = new Intl.Collator('zh-CN', { numeric: true });
+  const chinaDateTime = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
+
+  function asMinutes(time) {
+    const [hour, minute] = time.split(':').map(Number);
+    return hour * 60 + minute;
+  }
+
+  // 教务系统「我的课表」。新学期使用快捷时间查询前，须核对节次表。
+  const classroomClockSource = Object.freeze({
+    campus: '主校区', term: '2026—2027 学年第一学期', verifiedOn: '2026-12-02',
+  });
+  const classroomPeriods = [
+    ['08:30', '09:10'], ['09:15', '09:55'], ['10:15', '10:55'], ['11:00', '11:40'],
+    ['13:30', '14:10'], ['14:15', '14:55'], ['15:15', '15:55'], ['16:00', '16:40'],
+    ['18:30', '19:10'], ['19:15', '19:55'], ['20:00', '20:40'], ['20:45', '21:25'],
+  ].map(([start, end]) => Object.freeze({ start, end, startMinute: asMinutes(start), endMinute: asMinutes(end) }));
+
+  function getClassroomPeriod(index) {
+    return classroomPeriods[period(index) - 1];
+  }
+
+  function classroomClockWindow(now, duration) {
+    const parts = Object.fromEntries(chinaDateTime.formatToParts(now).map(({ type, value }) => [type, value]));
+    const date = `${parts.year}-${parts.month}-${parts.day}`;
+    const startMinute = asMinutes(`${parts.hour}:${parts.minute}`);
+    return { date, startMinute, endMinute: Math.min(startMinute + duration, 24 * 60) };
+  }
 
   function requiredName(value, label) {
     if (typeof value !== 'string' || !value.trim()) throw new Error(`缺少${label}`);
@@ -185,19 +215,32 @@
       && (!weekend || (entry.from === date && entry.to === date)));
 
     const matches = new Map();
+    const nextByRoom = new Map();
+    const includeNext = options.includeNext === true;
+    const clock = options.clock;
+    const windowStart = clock ? clock.startMinute : start;
+    const windowEnd = clock ? clock.endMinute - 1 : end;
     for (const slot of normalized.slots) {
-      if (samePlace(slot) && slot.date === date && slot.start <= end && start <= slot.end) {
+      if (!samePlace(slot) || slot.date !== date) continue;
+      const slotStart = clock ? classroomPeriods[slot.start - 1].startMinute : slot.start;
+      const slotEnd = clock ? classroomPeriods[slot.end - 1].endMinute - 1 : slot.end;
+      if (slotStart <= windowEnd && windowStart <= slotEnd) {
         if (!matches.has(slot.room)) matches.set(slot.room, []);
         matches.get(slot.room).push(slot);
+      } else if (includeNext && slotStart > windowEnd && !nextByRoom.has(slot.room)) {
+        nextByRoom.set(slot.room, slot);
       }
     }
 
     return normalized.rooms.filter(samePlace).map(({ room }) => {
       const slots = matches.get(room) || [];
       const status = slots.length ? 'occupied' : complete ? 'unlisted' : 'unknown';
+      if (includeNext) return { room, status, slots, next: nextByRoom.get(room) || null };
       return { room, status, slots };
     });
   }
 
-  globalThis.CampusSchedule = Object.freeze({ parseCsv, normalizeData, queryRooms });
+  globalThis.CampusSchedule = Object.freeze({
+    parseCsv, normalizeData, queryRooms, getClassroomPeriod, classroomClockWindow, classroomClockSource,
+  });
 })();
