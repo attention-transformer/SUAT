@@ -22,16 +22,17 @@ jobs:
         with:
           node-version: '22'
       - uses: actions/configure-pages@v5
-      - name: Test classroom queries and facility filters
+      - name: Test classroom queries, facility filters and calendar export
         run: node --test SUAT-Facilities-Campus-Notice/tests/*.test.cjs
       - name: Stage only the public app
         shell: bash
         run: |
           project=SUAT-Facilities-Campus-Notice
           dest="_site/$project"
-          mkdir -p "$dest/examples"
-          cp "$project"/{index.html,styles.css,catalog.js,directory.js,schedule.js,app.js} "$dest/"
+          mkdir -p "$dest/examples" "$dest/vendor"
+          cp "$project"/{index.html,styles.css,catalog.js,directory.js,schedule.js,xlsx-reader.js,academic-export.js,calendar.js,reminders.js,app.js} "$dest/"
           cp "$project/examples/demo-schedule.csv" "$dest/examples/"
+          cp "$project/vendor"/{sax.js,sax-LICENSE.md} "$dest/vendor/"
           cat > _site/index.html <<'HTML'
           <!doctype html>
           <html lang="zh-CN">

@@ -16,6 +16,7 @@
   // 教务系统「我的课表」。新学期使用快捷时间查询前，须核对节次表。
   const classroomClockSource = Object.freeze({
     campus: '主校区', term: '2026—2027 学年第一学期', verifiedOn: '2026-12-02',
+    weekOne: '2026-08-24', lastDate: '2026-12-15',
   });
   const classroomPeriods = [
     ['08:30', '09:10'], ['09:15', '09:55'], ['10:15', '10:55'], ['11:00', '11:40'],

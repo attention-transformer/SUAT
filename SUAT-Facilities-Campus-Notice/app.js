@@ -22,6 +22,9 @@
   const quickQueryNote = $('quick-query-note');
   const dialog = $('import-dialog');
   const importForm = $('import-form');
+  const importFile = $('import-file');
+  const importWeek = $('import-week-one');
+  const importSubmit = $('import-submit');
   const importError = $('import-error');
 
   const statusLabels = {
@@ -34,8 +37,8 @@
   const emptyData = { rooms: [], slots: [], coverage: [] };
   const clockSource = schedule?.classroomClockSource;
   const initialDataLabel = '导入本地课表后，按日期或节次查询。';
-  const clockFirstDate = '2026-08-24';
-  const clockLastDate = '2026-12-15';
+  const clockFirstDate = clockSource?.weekOne;
+  const clockLastDate = clockSource?.lastDate;
 
   function element(tag, text, className) {
     const el = document.createElement(tag);
@@ -78,6 +81,8 @@
   let showNextPeriod = false;
   let showLessonTimes = false;
   let activeClockButton = null;
+  let academicImport = null;
+  let importAttempt = 0;
 
   function buildingNames() {
     return uniqueSorted(data.rooms.filter((room) => room.campus === campusSelect.value)
@@ -111,6 +116,7 @@
 
   function canUseOfficialClock(date) {
     return Boolean(clockSource && data.rooms.length && campusSelect.value === clockSource.campus
+      && (!academicImport || academicImport.weekOne === clockFirstDate)
       && date >= clockFirstDate && date <= clockLastDate);
   }
 
@@ -210,8 +216,12 @@
     feedback.textContent = message ? `${message} ${countText}` : countText;
   }
 
-  function setData(nextData, message, label) {
+  function setData(nextData, message, label, importedAcademic = null) {
     data = nextData;
+    academicImport = importedAcademic;
+    const academicSummary = $('academic-import-summary');
+    academicSummary.textContent = academicImport?.summary || '';
+    academicSummary.hidden = !academicImport;
     $('schedule-source').textContent = label;
     $('reset-schedule').hidden = data === emptyData;
     syncQueryInputs();
@@ -293,37 +303,122 @@
   roomSearch.addEventListener('input', renderRoomResults);
   statusSelect.addEventListener('change', renderRoomResults);
 
+  function isExcel(file) {
+    return /\.xlsx$/i.test(file.name);
+  }
+
+  function updateImportFields() {
+    const needsWeek = Array.from(importFile.files).some(isExcel);
+    $('academic-week').hidden = !needsWeek;
+    importWeek.disabled = !needsWeek;
+    importWeek.required = needsWeek;
+    importError.hidden = true;
+  }
+
+  async function readAcademicExport(files, weekOne) {
+    const reader = globalThis.CampusXlsxReader;
+    const converter = globalThis.CampusAcademicExport;
+    if (!reader || !converter) throw new Error('Excel 导入工具未载入。请刷新页面后重试。');
+
+    const counts = { sourceRows: 0, blankRows: 0, segmentsWithoutRoom: 0, unparsedSegments: 0, excludedSlots: 0 };
+    const lastDate = weekOne === clockSource?.weekOne ? clockSource.lastDate : undefined;
+    const timetables = [];
+    for (const file of files) {
+      const rows = await reader.readRows(await file.arrayBuffer());
+      const parsed = converter.parse(rows, { weekOne, lastDate });
+      timetables.push(parsed.data);
+      for (const key of Object.keys(counts)) counts[key] += parsed.summary[key];
+    }
+    const timetable = schedule.normalizeData({
+      rooms: timetables.flatMap(({ rooms }) => rooms),
+      slots: timetables.flatMap(({ slots }) => slots),
+      coverage: [],
+    });
+    const count = (value) => value.toLocaleString('zh-CN');
+    const summary = [
+      `第 1 教学周周一为 ${weekOne}`,
+      `${files.length} 份 Excel，共 ${count(counts.sourceRows)} 条教学班记录`,
+      `${count(timetable.slots.length)} 条去重后的排课`,
+      counts.blankRows && `${count(counts.blankRows)} 条记录的排课栏为空`,
+      counts.segmentsWithoutRoom && `${count(counts.segmentsWithoutRoom)} 段没有可识别的校内教室`,
+      counts.unparsedSegments && `${count(counts.unparsedSegments)} 段安排无法识别`,
+      counts.excludedSlots && `${lastDate} 后补调课另行通知，已省略常规推算`,
+    ].filter(Boolean).join(' · ');
+    return { timetable, weekOne, summary };
+  }
+
+  const importDrop = $('import-drop');
+  importDrop.addEventListener('dragover', (event) => {
+    if (!Array.from(event.dataTransfer.types).includes('Files')) return;
+    event.preventDefault();
+    if (!importSubmit.disabled) importDrop.classList.add('drag-active');
+  });
+  importDrop.addEventListener('dragleave', (event) => {
+    if (!importDrop.contains(event.relatedTarget)) importDrop.classList.remove('drag-active');
+  });
+  importDrop.addEventListener('drop', (event) => {
+    event.preventDefault();
+    importDrop.classList.remove('drag-active');
+    if (importSubmit.disabled || !event.dataTransfer.files.length) return;
+    importFile.files = event.dataTransfer.files;
+    updateImportFields();
+  });
+  importFile.addEventListener('change', updateImportFields);
+
   $('open-import').disabled = !schedule;
   $('open-import').addEventListener('click', () => {
+    importAttempt += 1;
+    importFile.disabled = false;
+    importSubmit.disabled = false;
     importForm.reset();
-    importError.hidden = true;
+    importWeek.value = academicImport?.weekOne || clockSource?.weekOne || '';
+    updateImportFields();
     dialog.showModal();
   });
   importForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const file = $('import-file').files[0];
-    if (!file) return;
-    const submit = $('import-submit');
-    submit.disabled = true;
+    const files = Array.from(importFile.files);
+    if (!files.length || importSubmit.disabled) return;
+    const attempt = ++importAttempt;
+    const weekOne = importWeek.value;
+    importSubmit.disabled = true;
+    importFile.disabled = true;
+    importWeek.disabled = true;
     importError.hidden = true;
     try {
-      const content = await file.text();
-      let imported;
-      if (/\.csv$/i.test(file.name)) imported = schedule.parseCsv(content);
-      else if (/\.json$/i.test(file.name)) imported = schedule.normalizeData(JSON.parse(content.replace(/^\uFEFF/, '')));
-      else throw new Error('请选择 CSV 或 JSON 文件。');
+      const [file] = files;
+      let imported, parsedAcademic;
+      if (files.every(isExcel)) {
+        parsedAcademic = await readAcademicExport(files, weekOne);
+        imported = parsedAcademic.timetable;
+      } else if (files.length > 1) {
+        throw new Error('合并导入仅支持同一学期的教务 Excel。CSV 或 JSON 请单独选择。');
+      } else if (/\.csv$/i.test(file.name)) {
+        imported = schedule.parseCsv(await file.text());
+      } else if (/\.json$/i.test(file.name)) {
+        imported = schedule.normalizeData(JSON.parse((await file.text()).replace(/^\uFEFF/, '')));
+      } else {
+        throw new Error('请选择教务 Excel（.xlsx）、CSV 或 JSON 文件。');
+      }
       if (imported.rooms.length === 0) throw new Error('文件没有可查询的房间。');
-      if (!dialog.open) return;
-      setData(imported, '已导入本地文件。', `本地导入 · ${imported.rooms.length} 间教室`);
+      if (!dialog.open || attempt !== importAttempt) return;
+      const label = parsedAcademic ? '教务 Excel（本地）' : '本地导入';
+      setData(imported, '已导入本地文件。', `${label} · ${imported.rooms.length} 处教室及教学场地`, parsedAcademic);
       dialog.close();
     } catch (error) {
+      if (!dialog.open || attempt !== importAttempt) return;
       importError.textContent = error instanceof SyntaxError ? 'JSON 格式有误，请检查后重试。' : error.message;
       importError.hidden = false;
     } finally {
-      submit.disabled = false;
+      if (attempt === importAttempt) {
+        importFile.disabled = false;
+        importSubmit.disabled = false;
+        importWeek.disabled = $('academic-week').hidden;
+      }
     }
   });
   $('reset-schedule').addEventListener('click', () => {
+    importAttempt += 1;
     setData(emptyData, '已清除导入的课表。', initialDataLabel);
     dialog.close();
   });

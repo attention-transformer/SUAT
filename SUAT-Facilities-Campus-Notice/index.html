@@ -6,11 +6,16 @@
   <meta name="description" content="按当前时段查询深理工教室排课，按用途筛选书院场地与图书馆空间。">
   <meta name="color-scheme" content="light">
   <title>深理工设施查询</title>
-  <link rel="stylesheet" href="styles.css?v=20261202-public">
-  <script defer src="catalog.js?v=20261202-public"></script>
-  <script defer src="directory.js?v=20261202-public"></script>
-  <script defer src="schedule.js?v=20261202-public"></script>
-  <script defer src="app.js?v=20261202-public"></script>
+  <link rel="stylesheet" href="styles.css?v=20261203-calendar">
+  <script defer src="catalog.js?v=20261203-calendar"></script>
+  <script defer src="directory.js?v=20261203-calendar"></script>
+  <script defer src="schedule.js?v=20261203-calendar"></script>
+  <script defer src="vendor/sax.js?v=20261203-calendar"></script>
+  <script defer src="xlsx-reader.js?v=20261203-calendar"></script>
+  <script defer src="academic-export.js?v=20261203-calendar"></script>
+  <script defer src="calendar.js?v=20261203-calendar"></script>
+  <script defer src="reminders.js?v=20261203-calendar"></script>
+  <script defer src="app.js?v=20261203-calendar"></script>
 </head>
 <body>
   <a class="skip-link" href="#classrooms">跳到教室查询</a>
@@ -23,6 +28,7 @@
       <nav class="main-nav" aria-label="页面导航">
         <a href="#classrooms">教室排课</a>
         <a href="#facilities">设施目录</a>
+        <a href="#reminders">上课提醒</a>
       </nav>
     </div>
   </header>
@@ -35,6 +41,7 @@
         <div class="hero-actions">
           <a class="button hero-primary" href="#classrooms">查教室排课</a>
           <a class="button hero-secondary" href="#facilities">找小组场地</a>
+          <a class="button hero-secondary" href="#reminders">设上课提醒</a>
         </div>
       </div>
       <figure class="campus-art">
@@ -73,6 +80,7 @@
           <button type="submit" class="button primary" id="query-button">查询</button>
         </form>
         <div class="panel-body">
+          <p id="academic-import-summary" class="scope-note date-note" hidden></p>
           <p class="scope-note" id="schedule-scope">结果来自你导入的课表。考试、临时借用和现场使用情况以学校最新安排为准。</p>
           <p class="date-note" id="date-note" hidden></p>
           <p class="query-feedback" id="query-feedback" role="status"></p>
@@ -166,6 +174,38 @@
         <p id="facility-copy-status" class="facility-action-status" role="status"></p>
       </dialog>
     </section>
+    <section class="section reminders-section" id="reminders" aria-labelledby="reminder-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="reminder-title">上课提醒</h2>
+          <p>选出自己的教学班，添加到日历后，上课前 10 分钟提醒。</p>
+        </div>
+      </div>
+      <div class="panel panel-body reminder-panel">
+        <form id="reminder-import">
+          <p>在教务系统「全校开课查询」导出 Excel，勾选「课程名称」「教学班代码」「日期时间地点人员」「授课校区」。</p>
+          <div class="reminder-import-fields">
+            <label class="field">教务 Excel<input type="file" id="reminder-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required></label>
+            <label class="field">第 1 教学周的周一<input type="date" id="reminder-week" required></label>
+            <button type="submit" class="button primary" id="reminder-load">读取教学班</button>
+          </div>
+          <p class="scope-note">换学期时，请按「我的课表」显示的学期起始日期填写。文件只在浏览器中处理。</p>
+          <p class="reminder-error" id="reminder-error" role="alert" hidden></p>
+        </form>
+        <div id="reminder-selection" class="reminder-selection" hidden>
+          <label class="field">搜索课程或教学班<input type="search" id="reminder-search" autocomplete="off" placeholder="输入课程名或教学班代码"></label>
+          <p id="reminder-count" class="query-feedback" role="status"></p>
+          <div id="reminder-classes" class="reminder-classes" role="group" aria-label="勾选自己的教学班"></div>
+          <p id="reminder-selected" class="scope-note"></p>
+          <div id="reminder-times" class="reminder-times" hidden></div>
+          <p class="query-feedback" id="reminder-preview-status" role="status"></p>
+          <ol class="reminder-preview" id="reminder-preview" hidden></ol>
+          <button type="button" id="reminder-download" class="button primary" disabled>下载日历文件</button>
+          <p class="scope-note">把 .ics 文件导入个人日历，检查其中一节课是否设为提前 10 分钟提醒，并开启日历通知。教务调课后需要更新日历。</p>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="site-footer"><div class="shell footer-inner">
@@ -182,9 +222,13 @@
       <h2 id="import-title">导入课表</h2>
       <form method="dialog"><button type="submit" class="button secondary compact">关闭</button></form>
     </div>
-    <p>请选择按模板整理的 UTF-8 CSV 或 JSON。导入只在当前页面生效，刷新会清除已导入的课表。</p>
+    <p>可直接使用教务系统「全校开课查询」导出的 Excel。文件只在当前页面处理，刷新后清除。</p>
     <form id="import-form">
-      <label class="field">选择文件<input type="file" id="import-file" accept=".csv,.json,text/csv,application/json" required></label>
+      <div class="import-drop" id="import-drop">
+        <label class="field">选择或拖入课表<input type="file" id="import-file" accept=".xlsx,.csv,.json" multiple required></label>
+        <p>可同时选择同一学期的本科和研究生 Excel。CSV 或 JSON 请单独选择。</p>
+      </div>
+      <label id="academic-week" class="field classroom-week" hidden>第 1 教学周的周一<input type="date" id="import-week-one"></label>
       <p id="import-error" role="alert" class="import-error" hidden></p>
       <div class="dialog-actions">
         <button type="submit" class="button primary" id="import-submit">导入</button>
