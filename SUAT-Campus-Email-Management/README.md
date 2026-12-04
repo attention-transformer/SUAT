@@ -2,7 +2,7 @@
 
 面向深圳理工大学同学的校园邮件整理工具。导入从企业微信邮箱导出的邮件，即可按**发件人 → 内容类型 → 讲座学科**逐级筛选，也能搜索主题、发件人和正文。
 
-可以先在演示页用合成邮件试用搜索和筛选。真实邮件请通过演示页的「下载离线版」在本机导入。[打开在线演示](https://yzh080828-png.github.io/SUAT/SUAT-Campus-Email-Management/)
+可以先在演示页用合成邮件试用搜索和筛选。真实邮件请通过演示页的「下载离线版」在本机导入。[打开在线演示](https://attention-transformer.github.io/SUAT/SUAT-Campus-Email-Management/)
 
 ## 1. 解决什么实际问题
 

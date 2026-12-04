@@ -1,6 +1,6 @@
 # 深理工校园设施查询
 
-[打开网页版](https://yzh080828-png.github.io/SUAT/SUAT-Facilities-Campus-Notice/) · [打开上课提醒](https://yzh080828-png.github.io/SUAT/SUAT-Facilities-Campus-Notice/#reminders)
+[打开网页版](https://attention-transformer.github.io/SUAT/SUAT-Facilities-Campus-Notice/) · [打开上课提醒](https://attention-transformer.github.io/SUAT/SUAT-Facilities-Campus-Notice/#reminders)
 
 ## 1. 解决了什么实际难题
 
@@ -103,7 +103,7 @@ JSON 采用同一数据模型。顶层的 `rooms`、`slots` 和 `coverage` 都�
 从仓库下载 ZIP 并解压，然后在浏览器打开 `SUAT-Facilities-Campus-Notice/index.html`。也可以克隆仓库后打开同一个文件。
 
 ```bash
-git clone https://github.com/yzh080828-png/SUAT.git
+git clone https://github.com/attention-transformer/SUAT.git
 cd SUAT/SUAT-Facilities-Campus-Notice
 ```
 
@@ -143,7 +143,7 @@ cd SUAT/SUAT-Facilities-Campus-Notice
 
 - **预约渠道改版**。从学校、图书馆或书院的官方入口查找新地址，核对校区、场地和资格。腾讯文档类入口若提供分表链接，还要检查刷新后是否仍定位到原分表，并复核是否适合在公开网站分享。链接暂时无法核实时，在卡片保留已证实的来源或微信入口，把预约状态改为待确认。
 - **教务导出改版**。下载一份最小的导出样例，对照表头、周次和单双周写法。更新 Excel 转换逻辑后用虚构数据补回归测试，并核对教学班、日期和教室。
-- **发布后验证**。从项目目录执行下面的命令。然后用浏览器确认完整目录、分享筛选及清除、常用预约路径、课表导入和日历下载。抽查日历里的日期、地点及 10 分钟提醒。仓库通过 [GitHub Actions](../.github/workflows/suat-facilities-pages.yml) 将项目发布到 GitHub Pages。发布结束后在[线上页面](https://yzh080828-png.github.io/SUAT/SUAT-Facilities-Campus-Notice/)重复检查这些入口。
+- **发布后验证**。从项目目录执行下面的命令。然后用浏览器确认完整目录、分享筛选及清除、常用预约路径、课表导入和日历下载。抽查日历里的日期、地点及 10 分钟提醒。仓库通过 [GitHub Actions](../.github/workflows/suat-facilities-pages.yml) 将项目发布到 GitHub Pages。发布结束后在[线上页面](https://attention-transformer.github.io/SUAT/SUAT-Facilities-Campus-Notice/)重复检查这些入口。
 
 ```bash
 node --test tests/*.test.cjs
