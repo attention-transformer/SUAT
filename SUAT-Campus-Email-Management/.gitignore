@@ -1,0 +1,5 @@
+/private-archive/
+/mail-input/
+mail-data/
+*.eml
+*.mbox

@@ -3,7 +3,11 @@ name: Deploy SUAT Facilities
 on:
   push:
     branches: [main]
-    paths: ['SUAT-Facilities-Campus-Notice/**', '!SUAT-Facilities-Campus-Notice/README.md', '.github/workflows/suat-facilities-pages.yml']
+    paths:
+      - 'SUAT-Facilities-Campus-Notice/**'
+      - '!SUAT-Facilities-Campus-Notice/README.md'
+      - 'SUAT-Campus-Email-Management/**'
+      - '.github/workflows/suat-facilities-pages.yml'
   workflow_dispatch:
 
 concurrency:
@@ -24,6 +28,12 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Test classroom queries, facility filters and calendar export
         run: node --test SUAT-Facilities-Campus-Notice/tests/*.test.cjs
+      - name: Test and rebuild the campus email demo
+        working-directory: SUAT-Campus-Email-Management
+        run: |
+          node --test
+          node scripts/build.cjs
+          git diff --exit-code -- index.html
       - name: Stage only the public app
         shell: bash
         run: |
@@ -44,6 +54,12 @@ jobs:
           <body><a href="./SUAT-Facilities-Campus-Notice/">打开深理工校园设施查询</a></body>
           </html>
           HTML
+      - name: Stage only the public campus email demo
+        shell: bash
+        run: |
+          project=SUAT-Campus-Email-Management
+          mkdir -p "_site/$project"
+          cp "$project/index.html" "_site/$project/"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

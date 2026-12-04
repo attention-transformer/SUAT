@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>校园邮件档案</title>
+  <style>:root{color-scheme:light;--ink:#1b2923;--muted:#566761;--green:#165239;--dark:#133c2e;--line:#dce5de;--paper:#fff;--bg:#f4f7f3;--soft:#eaf3ea;--rail:250px;font:16px/1.55 'Microsoft YaHei UI','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box} [hidden]{display:none!important} body{margin:0;background:var(--bg);color:var(--ink)} button,input,select{font:inherit;color:inherit} button,select{cursor:pointer} button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #328565;outline-offset:3px} a{color:inherit} .sr-only,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .skip:focus{position:absolute;top:8px;left:8px;z-index:3;padding:8px;background:white}
+.shell{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100vh}.rail{min-width:0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow:auto;background:#fafcf9;border-right:1px solid var(--line);padding:30px 18px 20px}.brand{display:flex;gap:11px;align-items:center;line-height:1.35;font-weight:750;padding:3px 4px 0;font-size:17px;letter-spacing:.01em}.brand span:not(.brand-mark){display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:5px;letter-spacing:0}.brand-mark{display:grid;place-items:center;width:41px;height:41px;border-radius:13px;background:var(--green);color:white;flex:none}.brand-mark svg{width:23px;height:23px}.rail nav{display:grid;gap:4px;margin-top:31px}.nav-label{margin:5px 9px 4px;color:var(--muted);font-size:13px;font-weight:650}.nav-item{appearance:none;border:0;background:none;display:flex;align-items:center;text-align:left;gap:9px;padding:9px 10px;border-radius:9px;min-height:43px;width:100%;font-size:14px}.nav-item:hover{background:#edf3ec}.nav-item[aria-pressed=true]{background:#dfeee1;color:#15482f;font-weight:700}.nav-item .count{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}.rail-foot{margin-top:auto;padding:25px 8px 5px;color:var(--muted);display:flex;gap:9px;align-items:center;font-size:13px} svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}[data-icon]{display:inline-flex;align-items:center;justify-content:center}
+main{width:100%;max-width:1450px;margin:auto;padding:24px clamp(18px,3vw,48px) 12px;align-self:start}.top,.catalog-head,.view-row{display:flex;align-items:center;justify-content:space-between;gap:16px}.top{margin-bottom:22px}.breadcrumb{font-size:14px;color:var(--muted)}.breadcrumb strong{color:var(--ink);font-weight:650}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:8px;padding:8px 13px;min-height:40px;font-size:14px;font-weight:650;text-decoration:none;line-height:1.3}.button.primary{background:var(--green);color:white}.button.primary:hover{background:#0e3a28}.button.quiet{background:white;border-color:var(--line)}.button.quiet:hover{border-color:#92ad9b;background:#f6faf7}.button:disabled{opacity:.45;cursor:default}.button svg{width:16px;height:16px}
+.intro{overflow:hidden;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:28px;min-height:190px;padding:29px clamp(20px,3vw,36px);border-radius:17px;color:#fff;background:radial-gradient(ellipse at 80% 100%,#34734f 0%,transparent 62%),linear-gradient(105deg,#143b2d,#1b4835 65%,#20583e)}.intro::before{content:'';position:absolute;z-index:-1;inset:0;background:repeating-radial-gradient(ellipse at 91% 122%,transparent 0 24px,#daffdb20 25px 26px,transparent 27px 38px);mask-image:linear-gradient(90deg,transparent 15%,#000)}.intro-copy{min-width:0}.scope{font-size:14px;color:#d0ead7;font-weight:650;letter-spacing:.04em}.intro h1{line-height:1.15;font-size:clamp(29px,3.5vw,49px);letter-spacing:.025em;margin:8px 0 11px}.intro p{font-size:14px;margin:0;color:#e1f2e5;max-width:46ch}.summary{display:flex;gap:10px;flex:none}.summary button{display:grid;align-content:center;text-align:left;min-height:91px;min-width:106px;background:#effff615;color:white;border:1px solid #edfff455;border-radius:11px;padding:11px 14px}.summary button:hover{background:#effff632}.summary span{font-size:13px;color:#e3f3e7}.summary strong{font:700 2rem/1.15 system-ui,sans-serif;margin-top:5px;font-variant-numeric:tabular-nums}
+.catalog{margin-top:23px;background:var(--paper);border:1px solid var(--line);border-radius:14px}.catalog-head{padding:19px 20px 11px}.catalog-head h2{font-size:22px;line-height:1.3;margin:0;color:#24362c}.catalog-head p{margin:4px 0 0;color:var(--muted);font-size:14px}.search{display:flex;align-items:center;gap:8px;padding:0 11px;border:1px solid var(--line);border-radius:8px;width:min(365px,52%);min-height:43px;color:#526c5d;background:#f9fbf8}.search:focus-within{outline:2px solid #4c9b7b;outline-offset:1px}.search input{min-width:0;flex:auto;border:0;outline:0;background:transparent}.search input:focus-visible{outline:0}.search input::placeholder{color:#63736b}.filter-bar{padding:0 20px 13px;display:flex;align-items:end;gap:10px;flex-wrap:wrap}.filter-bar label,.edit-selects label{display:grid;gap:4px;color:var(--muted);font-size:13px;font-weight:650;min-width:0}.filter-bar select{max-width:min(270px,50vw)}select{appearance:none;max-width:100%;width:100%;background:#fff no-repeat right 11px center/12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23566761' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");border:1px solid var(--line);border-radius:7px;min-height:39px;padding:6px 32px 6px 10px;font-size:14px;font-weight:500;color:var(--ink)}.filter-bar .group-filter{display:none}.view-row{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 20px}.modes{display:flex;gap:4px;flex-wrap:wrap}.modes button{background:transparent;border:1px solid transparent;border-radius:7px;padding:5px 11px;font-size:14px;font-weight:650}.modes button:hover{background:#f1f6f1}.modes button[aria-pressed=true]{background:var(--soft);border-color:#d6e9d9;color:var(--green)}.sort-label{max-width:155px}
+.mail-row{appearance:none;width:100%;min-height:87px;border:0;border-bottom:1px solid #e7ede7;background:white;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;padding:12px 20px}.mail-row:last-child{border-bottom:0}.mail-row:hover{background:#f5faf6}.mail-row:focus-visible{outline-offset:-4px}.sender-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:#e6efe7;color:#22513a;font-weight:750}.sender-mark[data-kind=library]{background:#e5eef4;color:#2e586f}.sender-mark[data-kind=league]{background:#f6e8e2;color:#7a4336}.sender-mark[data-kind=person]{background:#efebf9;color:#5b4778}.mail-details{min-width:0}.mail-title{margin:3px 0 0;font-size:16px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.mail-snippet{margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:var(--muted)}.mail-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px}.mail-sender{font-weight:650;color:#3b5647}.mail-time{color:var(--muted);font-size:13px;align-self:start;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tag{font-size:12px;line-height:1.4;border-radius:5px;background:#eef2ed;color:#43594c;padding:2px 6px}.tag.lecture{background:#e4f2e8;color:#195f3f}.tag.subject{background:#eaf0f7;color:#335778}.tag.review{background:#fcf0cf;color:#75480c}.empty{min-height:210px;display:grid;justify-items:center;align-content:center;padding:24px;text-align:center;color:var(--muted)}.empty h3{color:var(--ink);margin:10px 0 2px;font-size:18px}.empty p{margin:4px 0 16px;font-size:14px}.empty>svg{width:34px;height:34px;color:var(--green)}.pagination{border-top:1px solid var(--line);display:flex;justify-content:center;gap:12px;align-items:center;padding:12px;color:var(--muted);font-size:14px}.footer{text-align:center;color:var(--muted);font-size:13px;margin:15px 0 4px}.footer span{margin:0 6px}
+dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-height:calc(100dvh - 34px);padding:0;border:1px solid var(--line);border-radius:13px;color:var(--ink);background:white;position:fixed;inset:0}dialog::backdrop{background:#14261db5}.dialog-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:10px 16px 10px 21px;font-size:14px;font-weight:650;background:white;z-index:1}.icon-button{background:white;border:1px solid var(--line);border-radius:7px;width:36px;height:36px}.icon-button:hover{background:var(--soft)}.dialog-body{padding:23px clamp(18px,4vw,28px) 26px}.dialog-body h2{line-height:1.4;font-size:clamp(21px,3vw,26px);margin:10px 0;overflow-wrap:anywhere}.dialog-body p{color:var(--muted)}.reader-meta{font-size:14px;color:var(--muted);padding-bottom:16px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.reader-text{padding:18px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}.reader-text a{color:var(--green);text-decoration:underline}.small{font-size:14px}.editor{border-top:1px solid var(--line);padding:14px 0 0}.editor summary{cursor:pointer;font-weight:650;color:var(--green)}.editor form{margin-top:12px}.edit-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padding:9px 12px 12px}legend{color:var(--muted);font-size:14px}.check-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(143px,1fr));gap:7px;font-size:14px}.check-list label{display:flex;gap:5px;align-items:center;cursor:pointer}input[type=checkbox]{accent-color:var(--green);width:16px;height:16px}#edit-status{margin-left:10px;color:var(--muted);font-size:14px}.drop-zone{position:relative;display:grid;justify-items:center;gap:4px;text-align:center;align-content:center;min-height:138px;padding:16px;color:var(--green);border:2px dashed #a9c7b4;background:#f4faf5;border-radius:10px;cursor:pointer}.drop-zone:hover,.drop-zone.drag,.drop-zone:focus-within{border-color:#3f926c;background:#eaf6ec}.drop-zone input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}.drop-zone small{font-size:14px;color:var(--muted)}.drop-zone svg{width:23px;height:23px}.import-status{margin-bottom:0;white-space:pre-line}
+@media(max-width:920px){:root{--rail:190px}.rail{padding-inline:12px}.brand{font-size:15px;gap:8px}.brand-mark{width:37px;height:37px}.summary button{min-width:90px;padding-inline:10px}.filter-bar select{max-width:215px}}
+@media(max-width:690px){.shell{display:block}.rail{position:static;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line);padding:11px 16px}.rail nav,.rail-foot{display:none}.filter-bar .group-filter{display:grid;order:-1}.top{margin-bottom:13px}.top .breadcrumb{display:none}.actions{width:100%;justify-content:space-between}.intro{padding:20px;gap:15px;align-items:start;flex-direction:column;min-height:0}.summary button{min-height:65px}.summary strong{font-size:1.5rem}.catalog{margin-top:16px}.catalog-head{flex-direction:column;align-items:stretch;gap:8px}.search{width:100%}.filter-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.filter-bar select{max-width:100%}.view-row{gap:6px;align-items:start}.modes button{padding-inline:7px}.sort-label{max-width:126px}.mail-row{grid-template-columns:32px minmax(0,1fr);gap:7px 9px;padding:11px 14px}.sender-mark{width:32px;height:32px}.mail-time{grid-column:2;margin-top:0}.catalog-head,.filter-bar,.view-row{padding-left:14px;padding-right:14px}main{padding-top:13px}}
+@media(max-width:365px){.view-row{flex-wrap:wrap}.mail-title{font-size:15px}.edit-selects{grid-template-columns:1fr}}
+.reader-info{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:13px}.reader-info .reader-meta{padding:0;border:0}.reader-images{display:grid;gap:12px;margin-bottom:13px}.reader-images figure{margin:0}.reader-images img{display:block;max-width:100%;max-height:72vh;object-fit:contain;object-position:left top;border-radius:7px;border:1px solid var(--line)}.reader-images a{display:inline-block}
+</style>
+</head>
+<body>
+  <a class="skip" href="#inbox">跳到邮件</a>
+  <div class="shell">
+    <aside class="rail" aria-label="按来源浏览">
+      <div class="brand"><span class="brand-mark" data-icon="mail"></span><div>校园邮件档案<span>深圳理工大学 · 个人档案</span></div></div>
+      <nav id="groups" aria-label="发件人类别"></nav>
+      <div class="rail-foot"><span data-icon="lock"></span><span id="privacy-label">仅存于本机浏览器</span></div>
+    </aside>
+
+    <main id="inbox">
+      <header class="top">
+        <span class="breadcrumb">邮件 / <strong id="current-section">全部邮件</strong></span>
+        <div class="actions">
+          <a class="button quiet" href="https://mail.suat-sz.edu.cn/" target="_blank" rel="noopener noreferrer">打开学校邮箱</a>
+          <a class="button primary" id="download-local" href="./index.html" download="SUAT-Campus-Email-Management.html" hidden>下载离线版</a>
+          <button class="button primary" id="import-open" disabled><span data-icon="plus"></span>导入邮件</button>
+        </div>
+      </header>
+
+      <section class="intro" aria-labelledby="headline">
+        <div class="intro-copy"><div class="scope" id="scope">我的校园收件箱</div><h1 id="headline">校内讲座与通知</h1><p id="coverage">正在读取本地档案…</p></div>
+        <div class="summary" aria-label="档案概览">
+          <button type="button" data-mode="all"><span>已收录邮件</span><strong id="stat-all">—</strong></button>
+          <button type="button" data-mode="lecture"><span>讲座邮件</span><strong id="stat-lecture">—</strong></button>
+        </div>
+      </section>
+
+      <section class="catalog" aria-labelledby="catalog-heading">
+        <div class="catalog-head"><div><h2 id="catalog-heading">全部邮件</h2><p id="result-count" aria-live="polite">正在载入…</p></div>
+          <label class="search"><span data-icon="search"></span><input type="search" id="query" placeholder="搜索标题、发件人、正文" aria-label="搜索标题、发件人、正文"></label>
+        </div>
+        <div class="filter-bar">
+          <label><span>发件人</span><select id="sender" aria-label="具体发件人"></select></label>
+          <label><span>内容类型</span><select id="type"></select></label>
+          <label><span>讲座学科</span><select id="discipline"></select></label>
+          <label class="group-filter"><span>发件人类别</span><select id="mobile-group"></select></label>
+        </div>
+        <div class="view-row"><div id="modes" class="modes" aria-label="邮件范围">
+          <button type="button" data-mode="all" aria-pressed="true">全部</button>
+          <button type="button" data-mode="lecture" aria-pressed="false">讲座</button>
+          <button type="button" data-mode="other" aria-pressed="false">其他</button>
+          <button type="button" data-mode="review" aria-pressed="false">待确认</button>
+        </div>
+          <label class="sort-label"><span class="sr-only">排序方式</span><select id="sort"><option value="new">最新邮件优先</option><option value="old">最早邮件优先</option></select></label></div>
+        <div id="mail-list" aria-busy="true"></div>
+        <div class="pagination" id="pagination" hidden><button type="button" id="prev" class="button quiet">上一页</button><span id="page-count"></span><button type="button" id="next" class="button quiet">下一页</button></div>
+      </section>
+      <p class="footer">校园邮件档案<span> · </span>本机查看</p>
+    </main>
+  </div>
+
+  <dialog id="reader" aria-labelledby="reader-subject">
+    <div class="dialog-head"><span>邮件详情</span><button type="button" class="icon-button" data-close="reader" aria-label="关闭邮件详情" data-icon="close"></button></div>
+    <div class="dialog-body">
+      <div id="reader-tags" class="tags"></div><h2 id="reader-subject"></h2>
+      <div class="reader-info"><div id="reader-meta" class="reader-meta"></div><a class="button quiet" id="reader-original" download hidden>保存原邮件</a></div>
+      <div id="reader-body" class="reader-text"></div>
+      <section id="reader-images" class="reader-images" aria-label="邮件图片" hidden></section>
+      <p id="reader-attachments" class="small" hidden></p>
+      <details class="editor" id="edit-details"><summary>修正自动分类</summary>
+        <form id="editor-form">
+          <div class="edit-selects"><label>该发件人的类别<select id="edit-group"></select></label><label>此邮件的内容类型<select id="edit-type"></select></label></div>
+          <fieldset id="edit-subjects"><legend>讲座学科（可多选）</legend><div id="edit-subject-options" class="check-list"></div></fieldset>
+          <button class="button primary" type="submit">保存分类</button><span id="edit-status" role="status"></span>
+        </form>
+      </details>
+    </div>
+  </dialog>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-head"><span>本机导入</span><button class="icon-button" type="button" data-close="import-dialog" aria-label="关闭导入窗口" data-icon="close"></button></div>
+    <div class="dialog-body"><h2 id="import-title">添加邮件</h2><p>在企业微信的邮件列表中选中邮件，右键选择「导出邮件」，再把导出的 EML 文件选到这里。也支持 MBOX 和 JSON。</p>
+      <label class="drop-zone" id="drop-zone"><span data-icon="upload"></span><strong>选择文件</strong><small>或将文件拖到这里</small><input id="import-files" type="file" accept=".eml,.mbox,.json" multiple aria-label="选择要导入的邮件文件"></label>
+      <p id="import-status" class="import-status" role="status"></p>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="seed">{"demo":true,"messages":[{"senderName":"学术邮箱","senderEmail":"academic@campus.example","subject":"【演示讲座】深度学习在医学影像分割中的应用","body":"这是合成示例。\n报告题目：深度学习在医学影像分割中的应用。\n报告人：示例研究员。\n演示内容涵盖神经网络和角膜 OCT 图像。","date":"2026-02-06T02:00:00Z","messageId":"demo-01@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"学术通知","senderEmail":"academic@campus.example","subject":"【演示讲座】纳米材料表征方法","body":"这是合成示例。\n报告题目：纳米材料表征方法。\n示例报告介绍显微成像与材料结构分析。","date":"2026-02-05T02:00:00Z","messageId":"demo-02@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"学术邮箱","senderEmail":"academic@campus.example","subject":"【会议通知】校内教学研讨会征稿（演示）","body":"这是合成示例。会议通知包含征稿范围和提交摘要的示例要求。","date":"2026-02-04T02:00:00Z","messageId":"demo-03@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"图书馆邮箱","senderEmail":"library@campus.example","subject":"【演示通知】文献数据库检索培训","body":"这是合成示例。培训包含关键词检索、查找全文和导出参考文献。","date":"2026-02-03T02:00:00Z","messageId":"demo-04@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"校团委","senderEmail":"youth@campus.example","subject":"【演示通知】校园志愿服务活动招募","body":"这是合成示例。新生指引志愿服务招募及培训安排。","date":"2026-02-02T02:00:00Z","messageId":"demo-05@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"示例同学","senderEmail":"student@campus.example","subject":"【演示转发】概率论与数学建模公开课","body":"这是合成示例。\n公开课主题：概率论与数学建模。","date":"2026-02-01T02:00:00Z","messageId":"demo-06@campus.example","attachments":[],"folder":"合成示例"}]}</script>
+  <script>(() => {
+  'use strict';
+
+  const encoder = new TextEncoder();
+  const utf8 = new TextDecoder();
+  const headerWord = /=\?([^?\s]+)\?([bq])\?([^?]*)\?=/gi;
+
+  function toBinary(bytes) {
+    const chunks = [];
+    for (let start = 0; start < bytes.length; start += 16384) {
+      chunks.push(String.fromCharCode(...bytes.subarray(start, start + 16384)));
+    }
+    return chunks.join('');
+  }
+
+  function binaryInput(source) {
+    if (typeof source === 'string') return toBinary(encoder.encode(source));
+    if (source instanceof ArrayBuffer) return toBinary(new Uint8Array(source));
+    if (ArrayBuffer.isView(source)) {
+      return toBinary(new Uint8Array(source.buffer, source.byteOffset, source.byteLength));
+    }
+    throw new Error('邮件内容无法读取');
+  }
+
+  function decode(bytes, charset) {
+    const label = (charset || '').trim().replace(/^['"]|['"]$/g, '');
+    try {
+      if (label) return new TextDecoder(label, { fatal: true }).decode(bytes);
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      } catch {
+        return utf8.decode(bytes);
+      }
+    }
+  }
+
+  function binaryBytes(binary) {
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+    return bytes;
+  }
+
+  function decodeTransfer(binary, encoding) {
+    if (encoding === 'base64') {
+      try {
+        return binaryBytes(atob(binary.replace(/\s/g, '')));
+      } catch {
+        return new Uint8Array();
+      }
+    }
+    if (encoding === 'quoted-printable') {
+      binary = binary.replace(/=[ \t]*(?:\r\n|\r|\n)/g, '').replace(/=([a-f\d]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+    }
+    return binaryBytes(binary);
+  }
+
+  function decodeHeader(binary = '') {
+    return decode(binaryBytes(binary)).replace(
+      /(=\?[^?\s]+\?[bq]\?[^?]*\?=)[ \t]+(?==\?[^?\s]+\?[bq]\?)/gi,
+      '$1',
+    ).replace(headerWord, (word, charset, encoding, data) => {
+      const kind = encoding.toLowerCase() === 'b' ? 'base64' : 'quoted-printable';
+      const bytes = decodeTransfer(kind === 'base64' ? data : data.replace(/_/g, ' '), kind);
+      return bytes.length ? decode(bytes, charset) : word;
+    }).trim();
+  }
+
+  function partOf(binary) {
+    const separator = /\r\n\r\n|\n\n|\r\r/.exec(binary);
+    const head = separator ? binary.slice(0, separator.index) : binary;
+    const body = separator ? binary.slice(separator.index + separator[0].length) : '';
+    const headers = new Map();
+    for (const line of head.replace(/\r\n?/g, '\n').replace(/\n[ \t]+/g, ' ').split('\n')) {
+      const field = line.match(/^([a-z\d!#$%&'*+.^_`|~-]+):[ \t]*(.*)$/i);
+      if (field && !headers.has(field[1].toLowerCase())) headers.set(field[1].toLowerCase(), field[2]);
+    }
+    return { headers, body };
+  }
+
+  function parameterField(raw = '') {
+    const value = raw.split(';', 1)[0].trim().toLowerCase();
+    const parameters = new Map();
+    const fields = raw.matchAll(/;\s*([^=; \t]+)\s*=\s*(?:"((?:\\.|[^"\\])*)"|([^;]*))/g);
+    for (const [, name, quoted, unquoted] of fields) {
+      parameters.set(name.toLowerCase(), quoted === undefined ? (unquoted || '').trim() : quoted.replace(/\\(.)/g, '$1'));
+    }
+    return { value, parameters };
+  }
+
+  function getParameter(parameters, name) {
+    const sections = [];
+    for (let index = 0; parameters.has(`${name}*${index}`) || parameters.has(`${name}*${index}*`); index++) {
+      const marked = `${name}*${index}*`;
+      sections.push(parameters.has(marked) ? [parameters.get(marked), true] : [parameters.get(`${name}*${index}`), false]);
+    }
+    if (!sections.length && parameters.has(`${name}*`)) sections.push([parameters.get(`${name}*`), true]);
+    if (!sections.length) return decodeHeader(parameters.get(name));
+
+    let charset = '';
+    if (sections[0][1]) {
+      const initial = sections[0][0].match(/^([^']*)'[^']*'(.*)$/);
+      if (initial) [, charset, sections[0][0]] = initial;
+    }
+    const binary = sections.map(([data, encoded]) => encoded ?
+      data.replace(/%([a-f\d]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16))) : data).join('');
+    return decode(binaryBytes(binary), charset).trim();
+  }
+
+  function multipartParts(body, boundary) {
+    const escaped = boundary.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const delimiters = new RegExp(`^--${escaped}(--)?[ \\t]*(?:\\r\\n|\\r|\\n|$)`, 'gm');
+    const parts = [];
+    let start = -1;
+    for (const delimiter of body.matchAll(delimiters)) {
+      if (start >= 0) parts.push(body.slice(start, delimiter.index).replace(/(?:\r\n|\n|\r)$/, ''));
+      if (delimiter[1]) return parts;
+      start = delimiter.index + delimiter[0].length;
+    }
+    if (start >= 0 && start < body.length) parts.push(body.slice(start));
+    return parts;
+  }
+
+  function decodeEntities(value) {
+    const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', hellip: '…', middot: '·', bull: '•', times: '×', ensp: ' ', emsp: ' ', thinsp: ' ' };
+    return value.replace(/&(#(?:x[a-f\d]+|\d+)|[a-z]+);/gi, (entity, code) => {
+      if (!code.startsWith('#')) return Object.hasOwn(named, code.toLowerCase()) ? named[code.toLowerCase()] : entity;
+      const hex = code[1].toLowerCase() === 'x';
+      const point = parseInt(code.slice(hex ? 2 : 1), hex ? 16 : 10);
+      return point > 0 && point <= 0x10ffff && (point < 0xd800 || point > 0xdfff) ? String.fromCodePoint(point) : '\uFFFD';
+    });
+  }
+
+  function textFromHtml(html) {
+    // Work on strings so mail markup never creates page nodes or requests its resources.
+    const stripped = html
+      .replace(/<!--[\s\S]*?(?:-->|$)/g, '')
+      .replace(/<\s*(script|style|head|iframe|object|svg|template)\b(?:"[^"]*"|'[^']*'|[^'">])*?>[\s\S]*?(?:<\s*\/\s*\1\s*>|$)/gi, '')
+      .replace(/[\r\n\t]+/g, ' ')
+      .replace(/<(\/)?([a-z][\w:-]*)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi, (_, closing, rawTag, attributes) => {
+        const tag = rawTag.toLowerCase();
+        if (tag === 'img' && !closing) {
+          const caption = attributes.match(/(?:^|\s)alt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+          return caption ? (caption[1] ?? caption[2] ?? caption[3]) : '';
+        }
+        if (/^(address|article|aside|blockquote|br|div|footer|h[1-6]|header|hr|li|main|p|pre|section|table|tr|ul|ol)$/.test(tag)) return '\n';
+        return /^(td|th)$/.test(tag) ? ' ' : '';
+      })
+      .replace(/<![^>]*>/g, '');
+    return decodeEntities(stripped).replace(/[ \t]+/g, ' ').replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{2,}/g, '\n').trim();
+  }
+
+  function readPart(part, depth = 0) {
+    const { headers, body } = part;
+    const type = parameterField(headers.get('content-type'));
+    const disposition = parameterField(headers.get('content-disposition'));
+    const name = getParameter(disposition.parameters, 'filename') || getParameter(type.parameters, 'name');
+    if (name || disposition.value === 'attachment') return { text: '', plain: false, attachments: [name || '未命名附件'] };
+    if (depth >= 24) return { text: '', plain: false, attachments: [] };
+
+    const mime = type.value || 'text/plain';
+    const boundary = type.parameters.get('boundary');
+    if (mime.startsWith('multipart/') && boundary) {
+      const parts = multipartParts(body, boundary).map(partOf);
+      const items = parts.map(child => readPart(child, depth + 1));
+      const attachments = items.flatMap(item => item.attachments);
+      if (mime === 'multipart/alternative') {
+        const selected = items.findLast(item => item.plain && item.text) || items.findLast(item => item.text);
+        return { text: selected?.text || '', plain: selected?.plain || false, attachments };
+      }
+      if (mime === 'multipart/related') {
+        const start = type.parameters.get('start');
+        const index = start ? parts.findIndex(part => part.headers.get('content-id')?.trim() === start) : 0;
+        const selected = items[Math.max(0, index)];
+        return { text: selected?.text || '', plain: selected?.plain || false, attachments };
+      }
+      return { text: items.map(item => item.text).filter(Boolean).join('\n\n'), plain: items.some(item => item.plain), attachments };
+    }
+
+    if (mime === 'text/plain' || mime === 'text/html') {
+      const encoding = (headers.get('content-transfer-encoding') || '').trim().toLowerCase();
+      const charset = type.parameters.get('charset');
+      const decoded = decode(decodeTransfer(body, encoding), charset);
+      return { text: mime === 'text/plain' ? decoded.trim() : textFromHtml(decoded), plain: mime === 'text/plain', attachments: [] };
+    }
+    return { text: '', plain: false, attachments: [] };
+  }
+
+  function senderFrom(value = '') {
+    const text = String(value).trim();
+    const bracket = text.match(/<\s*([^<>\s]+@[^<>\s]+)\s*>/);
+    const naked = text.match(/^([^<>\s]+@[^<>\s]+)(?:\s+\(([^()]*)\))?$/);
+    if (bracket) {
+      const name = text.slice(0, bracket.index).trim().replace(/^"|"$/g, '').replace(/\\(["\\])/g, '$1');
+      return { senderName: name, senderEmail: bracket[1] };
+    }
+    if (naked) return { senderName: naked[2] || '', senderEmail: naked[1] };
+    return { senderName: text, senderEmail: '' };
+  }
+
+  function isoDate(value) {
+    if (value == null || value === '') return '';
+    let safeValue = value;
+    if (typeof value === 'number' && Math.abs(value) < 100_000_000_000) safeValue = value * 1000;
+    if (typeof value === 'string') {
+      safeValue = value.trim();
+      const china = safeValue.match(/^(\d{4})[-年/.](\d{1,2})[-月/.](\d{1,2})(?:日)?(?:[ T]+(\d{1,2}):(\d\d)(?::(\d\d))?)?$/);
+      if (china) {
+        const [, year, month, day, hour = '00', min = '00', second = '00'] = china;
+        safeValue = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}T${hour.padStart(2, '0')}:${min}:${second}+08:00`;
+      }
+    }
+    const date = new Date(safeValue);
+    return Number.isNaN(date.valueOf()) ? '' : date.toISOString();
+  }
+
+  function cleanId(value = '') {
+    return String(value ?? '').trim().replace(/^<\s*|\s*>$/g, '');
+  }
+
+  function parseBinary(binary, folder = '') {
+    const part = partOf(binary.replace(/^\xEF\xBB\xBF/, '').replace(/\r\n?/g, '\n'));
+    if (!part.headers.size || !['subject', 'from', 'sender', 'date', 'message-id', 'content-type'].some(name => part.headers.has(name))) {
+      throw new Error('缺少可识别的邮件头');
+    }
+    const content = readPart(part);
+    return {
+      ...senderFrom(decodeHeader(part.headers.get('from') || part.headers.get('sender'))),
+      subject: decodeHeader(part.headers.get('subject')),
+      body: content.text.replace(/&nbsp;|&#160;|&#x0*a0;|\u00a0/giu,' '),
+      date: isoDate(decodeHeader(part.headers.get('date'))),
+      messageId: cleanId(decodeHeader(part.headers.get('message-id'))),
+      attachments: [...new Set(content.attachments)],
+      folder: folder || '',
+    };
+  }
+
+  function parseEml(source, folder = '') {
+    return parseBinary(binaryInput(source), folder);
+  }
+
+  function readMailMedia(source, imageTypes) {
+    const parts = [];
+    const html = [];
+
+    function visit(part, depth) {
+      if (depth >= 24) return;
+      const { headers, body } = part;
+      const type = parameterField(headers.get('content-type'));
+      const disposition = parameterField(headers.get('content-disposition'));
+      const boundary = type.parameters.get('boundary');
+      if (type.value.startsWith('multipart/') && boundary && disposition.value !== 'attachment') {
+        for (const child of multipartParts(body, boundary)) visit(partOf(child), depth + 1);
+        return;
+      }
+      const encoding = (headers.get('content-transfer-encoding') || '').trim().toLowerCase();
+      if (type.value === 'text/html' && disposition.value !== 'attachment' && body.length < 4000000) {
+        html.push(decode(decodeTransfer(body, encoding), type.parameters.get('charset')));
+        return;
+      }
+      if (!imageTypes.has(type.value)) return;
+
+      parts.push({
+        type: type.value,
+        disposition: disposition.value,
+        name: getParameter(disposition.parameters, 'filename') || getParameter(type.parameters, 'name'),
+        id: cleanId(decodeHeader(headers.get('content-id'))),
+        location: decodeHeader(headers.get('content-location')),
+        loadBytes(limit) {
+          const maximumEncodedLength = encoding === 'base64' ? limit * 1.45 : (encoding === 'quoted-printable' ? limit * 3.15 : limit);
+          return body.length <= maximumEncodedLength ? decodeTransfer(body, encoding) : new Uint8Array();
+        },
+      });
+    }
+
+    const binary = binaryInput(source).replace(/^\xEF\xBB\xBF/, '');
+    visit(partOf(binary), 0);
+    return { parts, html };
+  }
+
+  function mboxEntries(source) {
+    const binary = binaryInput(source).replace(/^\xEF\xBB\xBF/, '').replace(/\r\n?/g, '\n');
+    const envelope = /^From \S+\s+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{2}:\d{2}(?::\d{2})?\s+[^\n]*\b\d{4}\b[^\n]*$/gm;
+    const matches = [...binary.matchAll(envelope)];
+    if (!matches.length) return binary.trim() ? [binary] : [];
+    return matches.map((match, index) => {
+      const start = match.index + match[0].length + 1;
+      const end = matches[index + 1]?.index ?? binary.length;
+      return binary.slice(start, end).replace(/^>(?=>*From )/gm, '');
+    });
+  }
+
+  const safeString = value => typeof value === 'string' ? value.trim() : '';
+
+  function rowFromJson(entry) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('需要一条邮件对象');
+    const rawSender = entry.from ?? entry.sender ?? entry['发件人'];
+    const sender = typeof rawSender === 'object' && rawSender ? {
+      senderName: safeString(rawSender.name ?? rawSender.senderName),
+      senderEmail: safeString(rawSender.address ?? rawSender.email ?? rawSender.senderEmail),
+    } : senderFrom(safeString(rawSender));
+    const html = safeString(entry.html ?? entry['HTML正文']);
+    const row = {
+      senderName: safeString(entry.senderName ?? entry.fromName ?? entry['发件人姓名'] ?? entry['发件人名称']) || sender.senderName,
+      senderEmail: safeString(entry.senderEmail ?? entry.fromEmail ?? entry['发件人邮箱'] ?? entry['发件地址']) || sender.senderEmail,
+      subject: safeString(entry.subject ?? entry.title ?? entry['主题'] ?? entry['标题']),
+      body: safeString(entry.body ?? entry.text ?? entry.content ?? entry['正文'] ?? entry['内容']) || (html ? textFromHtml(html) : ''),
+      date: isoDate(entry.date ?? entry.receivedAt ?? entry.sentAt ?? entry['日期'] ?? entry['时间'] ?? entry['收件时间']),
+      messageId: cleanId(entry.messageId ?? entry['Message-ID'] ?? entry['邮件标识']),
+      attachments: [],
+      folder: safeString(entry.folder ?? entry['文件夹']),
+    };
+    const rawAttachments = entry.attachments ?? entry['附件'];
+    const attachments = Array.isArray(rawAttachments) ? rawAttachments : [rawAttachments];
+    row.attachments = [...new Set(attachments.map(item => safeString(item?.name ?? item?.filename ?? item)).filter(Boolean))];
+    if (!row.subject && !row.body && !row.senderName && !row.senderEmail && !row.messageId) throw new Error('邮件缺少主题、正文或发件人');
+    return row;
+  }
+
+  async function parseFiles(files) {
+    const rows = [];
+    const errors = [];
+    for (const file of files) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      const folder = file.name.replace(/\.[^.]+$/, '');
+      let entries;
+      let read;
+      try {
+        switch (ext) {
+          case 'eml':
+            entries = [await file.arrayBuffer()];
+            read = parseEml;
+            break;
+          case 'mbox':
+            entries = mboxEntries(await file.arrayBuffer());
+            if (!entries.length) throw new Error('文件里没有可读邮件');
+            read = entry => parseBinary(entry, folder);
+            break;
+          case 'json': {
+            const parsed = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+            entries = Array.isArray(parsed) ? parsed : (Object.hasOwn(parsed ?? {}, 'messages') ? parsed.messages : [parsed]);
+            if (!Array.isArray(entries)) throw new Error('messages 需要是邮件数组');
+            read = rowFromJson;
+            break;
+          }
+          default:
+            throw new Error('支持 EML、MBOX 和 JSON');
+        }
+      } catch (error) {
+        errors.push(`${file.name} · ${error instanceof SyntaxError ? 'JSON 格式无效' : error.message}`);
+        continue;
+      }
+      for (const [index, entry] of entries.entries()) {
+        try {
+          rows.push(read(entry));
+        } catch (error) {
+          const label = entries.length > 1 ? `第 ${index + 1} 封 · ` : '';
+          errors.push(`${file.name} · ${label}${error.message}`);
+        }
+      }
+    }
+    return { rows, errors };
+  }
+
+  function fingerprint(value) {
+    let first = 0x811c9dc5;
+    let second = 0x33375433;
+    for (let index = 0; index < value.length; index++) {
+      const code = value.charCodeAt(index);
+      first = Math.imul(first ^ code, 0x01000193);
+      second = Math.imul(second ^ code, 0x9e3779b1);
+    }
+    return `${(first >>> 0).toString(36)}-${(second >>> 0).toString(36)}`;
+  }
+
+  function identity(row) {
+    const id = cleanId(row.messageId).replace(/@[^@]*$/, domain => domain.toLowerCase());
+    if (id) return `id:${id}`;
+    const sender = safeString(row.senderEmail || row.senderName).normalize('NFKC').toLowerCase();
+    const body = safeString(row.body).replace(/\r\n?/g, '\n');
+    return `mail:${fingerprint(JSON.stringify([sender, isoDate(row.date), safeString(row.subject), body, row.attachments || []]))}`;
+  }
+
+  globalThis.CampusImport = { parseEml, parseFiles, identity };
+  if (typeof module === 'object' && module.exports) {
+    module.exports = { ...globalThis.CampusImport, readMailMedia };
+  }
+})();
+</script>
+  <script>(function () {
+  'use strict';
+
+  const unknownGroup = '其他与待确认';
+  const lecture = '讲座';
+  const uncategorized = '其他';
+  const unknownDiscipline = '待确认';
+  const generalNotices = new Set(['校园公告', '通知与公告']);
+
+  const contentRules = {
+    学术邮箱: [
+      ['科研与项目申报', /科研项目|项目申报|课题申报|基金|立项|申报|申请征集|项目指南|开放课题/iu],
+      ['会议与征稿', /征稿|征文|论文征集|投稿|摘要提交|会议通知|学术会议|年会|会议注册|call for (papers|abstracts)/iu],
+      ['竞赛与交流', /竞赛|大赛|交流项目|访学|暑期学校|夏令营|工作坊|workshop|实习/iu],
+      ['学术管理与结果', /公示|评审|评选|表彰|获奖|学术诚信|报销|填报|学术管理|讲座回顾|讲座纪要|讲座录像/iu],
+    ],
+    图书馆: [
+      ['数据库与检索培训', /数据库.{0,16}(?:培训|检索|实操)|文献检索|学术检索|信息素养|参考文献|endnote/iu],
+      ['馆务与开放安排', /开馆|闭馆|开放时间|座位预约|自习区|馆舍|楼层|图书馆服务调整/iu],
+      ['资源与借阅', /借阅|续借|还书|图书推荐|馆藏|新书|电子资源|数据库.{0,16}(?:试用|开通)|荐购|馆际互借/iu],
+      ['阅读活动', /阅读|书展|书香|读书会|作品展|共读/iu],
+    ],
+    校团委: [
+      ['志愿与社会实践', /志愿|社会实践|支教|公益|三下乡|志愿者/iu],
+      ['学生组织与招募', /学生会|社团|学生组织|纳新|换届|干事|招募/iu],
+      ['评优与公示', /评优|推优|评选|公示|获奖|表彰|优秀团员|先进团支部/iu],
+      ['校园活动与报名', /比赛|竞赛|活动|报名|晚会|文化节|演出|团课|主题团日/iu],
+    ],
+    教务与学院: [
+      ['招生与校园开放', /招生|录取|高考志愿|校园开放日|招生咨询|专业介绍/iu],
+      ['课程与考试', /课程|考试|期末|补考|成绩|调课|缓考|教学安排/iu],
+      ['选课与学籍', /选课|退课|学籍|转专业|修读|注册|休学|复学/iu],
+      ['实习与就业', /实习|招聘|就业|宣讲会|校招|双选会/iu],
+      ['项目与活动通知', /报名|申报|公示|申请|大赛|活动|项目|竞赛/iu],
+    ],
+    个人发件人: [
+      ['学习科研交流', /作业|课件|科研|论文|课题|讨论|答疑|组会|学习资料/iu],
+      ['活动转发', /转发|活动|邀请|分享|报名|竞赛|招募/iu],
+      ['事务沟通', /确认|安排|预约|咨询|回复|申请|时间调整/iu],
+    ],
+    系统与行政: [
+      ['账号与系统', /账号|账户|密码|系统|验证码|登录|权限|认证|服务升级|故障/iu],
+      ['体育与场馆', /体育|场馆|健身|羽毛球|乒乓球|篮球|游泳|球场|体育馆|运动场/iu],
+      ['行政与校园服务', /行政|假期|校历|服务|报修|餐厅|宿舍|交通|校园卡|财务|健康|心理咨询|访客|进校|入校|失物招领/iu],
+      ['校园公告', /通知|公告|公示|会议|工作安排/iu],
+    ],
+    [unknownGroup]: [
+      ['活动与机会', /报名|招募|活动|交流|竞赛|招聘|项目申报|征稿/iu],
+      ['通知与公告', /通知|公告|公示|提醒|安排/iu],
+    ],
+  };
+
+  const senderPatterns = [
+    ['图书馆', /图书馆|图情中心|(?:^|[\s._-])library(?:$|[\s._-])|(?:^|[\s._-])lib(?:$|[\s._-])/iu],
+    ['校团委', /团委|共青团|学生会|青年志愿者协会|(?:^|[\s._-])youth(?:$|[\s._-])/iu],
+    ['学术邮箱', /学术(?:邮箱|邮件|通知|活动|交流|事务)|科研(?:管理|服务|处)|科技处|^academic(?:$|[\s._-](?!affairs(?:$|[\s._-])))|^research(?:$|[\s._-])/iu],
+    ['教务与学院', /教务|教学事务|教育教学|学工部|学生事务|[^\s]{2,}(?:学院|书院)|本科生院|研究生院|招生(?:工作|办|处|组)|(?:^|[\s._-])(?:jwc|academic[\s._-]+affairs|registrar)(?:$|[\s._-])/iu],
+    ['系统与行政', /系统|服务中心|技术支持|校园卡|信息化|信息中心|人事处|后勤|保卫处|宣传部|校办公室|党委办公室|财务处|体育中心|学生心理|^办公室$|深圳理工大学.{0,20}管理|(?:^|[\s._-])(?:no[._-]?reply|postmaster|mailer[._-]daemon|admin)(?:$|[\s._-])/iu],
+  ];
+
+  const disciplinePatterns = [
+    ['计算机与人工智能', /计算机|人工智能|机器学习|深度学习|大模型|神经网络|计算机视觉|视觉识别|图像分割|自然语言处理|数据挖掘|编程|操作系统|数据结构|图形学|\b(?:AI|LLMs?|GPT|Python|Computer Science|deep learning|machine learning|computer vision)\b/iu],
+    ['材料', /材料(?:科学|工程|化学|物理|表征|制备|设计|研究|方向|讲座|报告|与)|(?:先进|无机|金属|能源|功能|复合|纳米|生物|半导体|新)材料|聚合物|高分子|合金|晶体生长|纳米结构|\b(?:materials science|polymeric|nanoscale architecture|metallosupramolecular frameworks?)\b/iu],
+    ['电子与微电子', /微电子|集成电路|半导体|芯片|电子信息|通信工程|射频|光电子|电力电子|晶体管|电路设计|\b(?:semiconductor|IC design|microelectronics)\b/iu],
+    ['医学与生物医学工程', /生物医学|生医工|医学影像|医学|医疗|放射|临床|手术|角膜|视网膜|影像诊断|光学相干断层|\b(?:OCT|MRI|CT imaging|biomedical|medical imaging)\b/iu],
+    ['药学与药物研发', /药学|药理|药物|新药|生物医药|医药研究|制剂|激酶调控剂|\b(?:pharmacology|pharmaceutical sciences?|nanomedicine|drug (?:design|discovery|delivery))\b/iu],
+    ['生命科学', /生命科学|生物学|细胞|分子生物|基因组|蛋白质|微生物|遗传学|神经科学|免疫学|植物学|动物学|\b(?:genomics|molecular biology|life science)\b/iu],
+    ['数学与统计', /数学|统计学|概率论|数值分析|微分方程|几何学|拓扑学|代数学|随机过程|数论|运筹学|\b(?:mathematics|statistics|stochastic)\b/iu],
+    ['物理与天文', /物理学|量子|凝聚态|力学|天文学|宇宙学|粒子物理|光学|引力波|\b(?:physics|quantum|astronomy|cosmology)\b/iu],
+    ['化学与化工', /化学|化工|催化|电化学|有机合成|分析化学|光化学|化学反应|\b(?:chemistry|catalysis)\b/iu],
+    ['机械与自动化', /机械|自动化|机器人|控制工程|智能制造|机电|精密加工|控制系统|\b(?:robotics|automation|mechanical engineering)\b/iu],
+    ['能源与环境', /新能源|可再生能源|电池|储能|能源|环境科学|碳中和|生态|污染|气候变化|水处理|\b(?:renewable energy|climate change|sustainability)\b/iu],
+    ['人文与社会科学', /人文|社会科学|历史|哲学|社会学|文学|语言学|心理学|法学|政治学|艺术史|教育学|社会治理|\b(?:humanities|sociology|philosophy|linguistics)\b/iu],
+    ['经济与管理', /经济|金融|管理学|工商管理|投资|商业模式|市场营销|供应链|会计|创业|\b(?:economics|finance|marketing|business administration)\b/iu],
+    ['综合素养', /信息素养|学术规范|文献检索|论文写作|学术写作|职业规划|通识|生涯发展|时间管理|公共演讲|留学经验/iu],
+  ];
+
+  const groups = Object.freeze(Object.keys(contentRules));
+  const subjects = Object.freeze([...disciplinePatterns.map(([name]) => name), unknownDiscipline]);
+
+  const lectureTerms = /讲座|公开课|报告会|学术沙龙|(?:学术|邀请|特邀|专题|专场|系列|前沿|学科|名家|专家)报告|主旨报告|学术研讨会|学术分享会|技术分享会|\b(?:seminar|webinar|lecture|research talk|academic talk|colloquium)\b/iu;
+  const followUp = /取消|改期|延期|更期|时间调整|地点调整|地点变更|时间更新|变更通知|\b(?:cancelled|canceled|postponed|rescheduled)\b/iu;
+  const nonLecture = /征稿|征文|征集(?:论文|摘要)|投稿|招募|招新|招聘|征聘|评选|公示|获奖|讲座(?:\s*活动)?(?:回顾|总结|纪要|视频|录像|学分登记)|培训资料|报告合集|往期回顾|call for (?:papers|abstracts)|recruitment|lecture (?:notes|recording|slides)/iu;
+  const meetingLabel = /^(?:(?:fw|fwd|转发)\s*[:：]\s*)?[【\[]\s*(?:会议通知|会议邀请|会议议程|论坛通知|大会通知)\s*[】\]]/iu;
+  const presenter = /报告人|主讲人|演讲人|主讲嘉宾|演讲嘉宾|讲座嘉宾|主讲教师|报告题目|\b(?:speaker|lecturer|talk title)\s*[:：]/iu;
+  const logistics = /活动时间|讲座时间|报告时间|活动地点|报告地点|讲座地点|举办地点|举行|举办|会议号|报名方式|扫码报名|参会方式|时间\s*[:：]|地点\s*[:：]|\b(?:time|date|venue|location|registration)\s*[:：]/iu;
+  const bodySeparator = /^\s*(?:[-—]{2,}\s*(?:原始邮件|转发邮件|Original Message|Forwarded message)\s*[-—]{2,}|在.{0,100}写道\s*[:：])/imu;
+  const emailPattern = /[a-z0-9.!#$%&'*+/=?^_\x60{|}~-]+@[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff.-]*[a-z0-9\u00a1-\uffff])?/iu;
+
+  function normalize(value) {
+    return String(value ?? '').normalize('NFKC').trim();
+  }
+
+  function typesFor(group) {
+    const rules = groups.includes(group) ? contentRules[group] : contentRules[unknownGroup];
+    return [lecture, ...rules.map(([type]) => type), uncategorized];
+  }
+
+  function getSender(row, senderRules) {
+    const display = normalize(row.senderName);
+    const email = (normalize(row.senderEmail).match(emailPattern)?.[0] || display.match(emailPattern)?.[0] || '').toLowerCase();
+    const displayName = email ? display.replace(emailPattern, '').replace(/[<>"]/g, '').trim() : display;
+    const key = email || (displayName ? 'name:' + displayName.toLowerCase() : 'unknown');
+    const manualGroup = senderRules && Object.hasOwn(senderRules, key) ? senderRules[key] : null;
+    if (groups.includes(manualGroup)) return { key, group: manualGroup };
+
+    const mailboxName = email.split('@')[0];
+    const organization = senderPatterns.find(([, pattern]) => pattern.test(displayName))
+      || senderPatterns.find(([, pattern]) => pattern.test(mailboxName));
+    if (organization) return { key, group: organization[0] };
+    const personalName = /^(?:[\p{Script=Han}]{2,4}(?:老师|同学|教授)?|[a-z]+(?:[ .'-]+[a-z]+){1,3})$/iu;
+    const institutionalName = /大学|学院|学校|部门|中心|协会|团队|通知|管理|办公室|委员会|官方|研究院|实验室|研究所|Mailbox|Support/iu;
+    const looksPersonal = personalName.test(displayName) && !institutionalName.test(displayName);
+    return { key, group: looksPersonal ? '个人发件人' : unknownGroup };
+  }
+
+  function isLecture(title, body) {
+    if (meetingLabel.test(title)) return false;
+    const namedLecture = lectureTerms.test(title);
+    if (nonLecture.test(title) && !(namedLecture && followUp.test(title))) return false;
+    if (namedLecture) return true;
+    return presenter.test(body) && logistics.test(body);
+  }
+
+  function getType(group, title, body) {
+    if (isLecture(title, body)) return lecture;
+    const rules = contentRules[group];
+    const titleMatch = rules.find(([, pattern]) => pattern.test(title));
+    if (titleMatch && !generalNotices.has(titleMatch[0])) return titleMatch[0];
+    const excerpt = body.slice(0, 1300);
+    const bodyMatch = rules.find(([, pattern]) => pattern.test(excerpt));
+    return bodyMatch?.[0] || titleMatch?.[0] || uncategorized;
+  }
+
+  function classifyDisciplines(title, body) {
+    const excerpt = body.slice(0, 6000);
+    const lines = excerpt.split(/\r?\n/);
+    const topic = [...title.matchAll(/《([^》]+)》/gu)].map(match => match[1]);
+    for (const match of excerpt.matchAll(/(?:题为|主题为|题目为)\s*[“"《]([^”"》\r\n]{3,350})[”"》]/gu)) topic.push(match[1]);
+    for (const line of lines) {
+      const field = line.match(/^\s*(?:报告题目|报告主题|讲座题目|讲座主题|讲题|主题|talk title|lecture title|topic)\s*[:：]\s*(.*)$/iu);
+      if (field?.[1]) topic.push(field[1].trim());
+    }
+    const topicMatches = disciplinePatterns.filter(([, pattern]) => pattern.test(topic.join(' ')));
+    if (topicMatches.length) return topicMatches.map(([discipline]) => discipline);
+    const titleMatches = disciplinePatterns.filter(([, pattern]) => pattern.test(title));
+    if (titleMatches.length) return titleMatches.map(([discipline]) => discipline);
+
+    const content = lines.filter(line => !/^\s*(?:主办|承办|协办|主讲|报告人|地点|地址|联系人|嘉宾简介|主讲人简介|报告人简介|报告人介绍)/u.test(line))
+      .join(' ').slice(0, 1600);
+    const matches = disciplinePatterns.filter(([, pattern]) => pattern.test(content)).map(([discipline]) => discipline);
+    return matches.length > 0 && matches.length <= 3 ? matches : [unknownDiscipline];
+  }
+
+  function classify(row = {}, senderRules = {}) {
+    const { key, group } = getSender(row, senderRules);
+    const title = normalize(row.subject);
+    const body = normalize(row.body);
+    const original = body.search(bodySeparator);
+    const mainBody = original < 0 ? body : body.slice(0, original);
+    const isForwarded = /^(?:\s*(?:fw|fwd|转发)\s*[:：])/iu.test(title);
+    const classificationBody = isForwarded && mainBody.trim().length < 80 ? body : mainBody;
+    const type = getType(group, title, classificationBody);
+    const disciplines = type === lecture ? classifyDisciplines(title, classificationBody) : [];
+    return {
+      senderKey: key,
+      senderGroup: group,
+      type,
+      disciplines,
+      needsReview: group === unknownGroup || disciplines.includes(unknownDiscipline),
+    };
+  }
+
+  const api = Object.freeze({ classify, groups, subjects, typesFor });
+  globalThis.CampusClassify = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})();
+</script>
+  <script>(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const { classify, groups, subjects, typesFor } = CampusClassify;
+  const { parseFiles, identity } = CampusImport;
+  const seed = JSON.parse($('seed').textContent);
+  const localPage = location.protocol === 'file:' || ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+  const initialMessages = localPage ? (seed.demo ? [] : seed.messages) : (seed.demo ? seed.messages : []);
+  const initialSize = initialMessages.length;
+  const pageSize = 24;
+  const reviewGroup = '其他与待确认';
+  const state = { group: '', sender: '', type: '', discipline: '', mode: 'all', query: '', sort: 'new', page: 1, active: null };
+  const icons = {
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+    inbox: '<path d="M4 4h16l2 10v5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-5l2-10z"/><path d="M2 14h6l2 3h4l2-3h6"/>',
+    academy: '<path d="m2 9 10-5 10 5-10 5-10-5zm4 3v5c3 3 9 3 12 0v-5m4-3v7"/>',
+    library: '<path d="M2 5h6c2 0 4 1 4 3v13c0-2-2-3-4-3H2zm20 0h-6c-2 0-4 1-4 3v13c0-2 2-3 4-3h6z"/>',
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2c0-3 2-4 6-4s6 1 6 4v2m1-15a3 3 0 0 1 0 6m1 3c3 0 4 2 4 4v2"/>',
+    school: '<path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6m-3-10h.01"/>',
+    person: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2c0-4 4-5 8-5s8 1 8 5v2"/>',
+    gear: '<path d="M10 3h4l1 3 3 1 3 3v4l-3 1-1 3-3 3h-4l-1-3-3-1-3-3v-4l3-1 1-3z"/><circle cx="12" cy="12" r="3"/>',
+    folder: '<path d="M3 5h6l2 2h10v12H3z"/>',
+    lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+    plus: '<path d="M4 12h16m-8-8v16"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    upload: '<path d="M4 17v4h16v-4M12 16V3M7 8l5-5 5 5"/>',
+  };
+  const groupIcons = ['academy', 'library', 'people', 'school', 'person', 'gear', 'folder'];
+  const dateOptions = { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' };
+  const shortDate = new Intl.DateTimeFormat('zh-CN', dateOptions);
+  const longDate = new Intl.DateTimeFormat('zh-CN', { ...dateOptions, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const number = new Intl.NumberFormat('zh-CN');
+  const text = value => typeof value === 'string' ? value : '';
+  const searchText = value => text(value).normalize('NFKC').toLocaleLowerCase('zh-CN');
+  const displaySender = row => row.senderName || row.senderEmail || '未知发件人';
+
+  let db;
+  let storageWarning = '';
+  let rows = new Map(initialMessages.map(row => [identity(row), row]));
+  let senderRules = Object.create(null);
+  let catalog = [];
+
+  function make(tag, className, content) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (content !== undefined) element.textContent = content;
+    return element;
+  }
+
+  function setIcon(element, name) {
+    const svg = make('span');
+    svg.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+    element.append(svg.firstElementChild);
+  }
+
+  for (const element of document.querySelectorAll('[data-icon]')) setIcon(element, element.dataset.icon);
+
+  function option(value, label = value) {
+    const el = make('option', '', label);
+    el.value = value;
+    return el;
+  }
+
+  function fillSelect(select, choices, current) {
+    select.replaceChildren(...choices.map(choice => Array.isArray(choice) ? option(...choice) : option(choice)));
+    select.value = current;
+    if (select.selectedIndex < 0) select.selectedIndex = 0;
+    return select.value;
+  }
+
+  function formatDate(date, formatter) {
+    const value = Date.parse(date);
+    return Number.isFinite(value) ? formatter.format(value) : '';
+  }
+
+  function getDatabase() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open('campus-mail-archive-v1', 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore('messages');
+        request.result.createObjectStore('senders');
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error('档案已被另一窗口锁定'));
+    });
+  }
+
+  function readStore(name) {
+    return new Promise((resolve, reject) => {
+      if (!db) return resolve([]);
+      const request = db.transaction(name).objectStore(name).getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  function save(records, rule, insertOnly = false) {
+    if (!db) return Promise.resolve(false);
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['messages', 'senders'], 'readwrite');
+      const store = tx.objectStore('messages');
+      const committed = [];
+      for (const [key, row] of records) {
+        if (!insertOnly) {
+          store.put(row, key);
+          continue;
+        }
+        const lookup = store.getKey(key);
+        lookup.onsuccess = () => {
+          if (lookup.result !== undefined) return;
+          store.add(row,key);
+          committed.push([key,row]);
+        };
+      }
+      if (rule) tx.objectStore('senders').put(rule, rule.key);
+      tx.oncomplete = () => resolve(insertOnly ? committed : true);
+      tx.onabort = () => reject(tx.error || new Error('本地保存未完成'));
+    });
+  }
+
+  function rebuild() {
+    const inferred = new Map();
+    for (const row of rows.values()) {
+      const result = classify(row);
+      if (!inferred.has(result.senderKey)) inferred.set(result.senderKey, new Map());
+      const votes = inferred.get(result.senderKey);
+      const group = result.senderGroup;
+      if (group === reviewGroup) continue;
+      const weight = group === '个人发件人' ? 1 : 20;
+      votes.set(group, (votes.get(group) || 0) + weight);
+    }
+    const effective = Object.create(null);
+    for (const [sender, votes] of inferred) {
+      if (votes.size) effective[sender] = [...votes].sort((a, b) => b[1] - a[1])[0][0];
+    }
+    Object.assign(effective, senderRules);
+    catalog = [...rows].map(([key, row]) => {
+      const result = classify(row, effective);
+      const override = row.userType;
+      if (typesFor(result.senderGroup).includes(override)) {
+        result.type = override;
+        if (override !== '讲座') result.disciplines = [];
+        else if (Array.isArray(row.userDisciplines) && row.userDisciplines.length) result.disciplines = row.userDisciplines;
+        else if (!result.disciplines.length) result.disciplines = ['待确认'];
+      }
+      result.needsReview = result.senderGroup === reviewGroup || result.disciplines.includes('待确认');
+      const datetime = Date.parse(row.date);
+      return { ...row, ...result, key, datetime, searchIndex: searchText([row.subject,row.senderName,row.senderEmail,row.body,row.folder,result.type,result.senderGroup,...result.disciplines,...(row.attachments || [])].join(' ')) };
+    });
+  }
+
+  function showFilters() {
+    const counts = new Map();
+    for (const row of catalog) counts.set(row.senderGroup, (counts.get(row.senderGroup) || 0) + 1);
+    const nav = $('groups');
+    const makeNav = (name, value, icon, count) => {
+      const btn = make('button', 'nav-item');
+      btn.type = 'button';
+      btn.dataset.group = value;
+      btn.setAttribute('aria-pressed', String(state.group === value));
+      setIcon(btn, icon);
+      btn.append(make('span', '', name), make('span', 'count', number.format(count)));
+      return btn;
+    };
+    nav.replaceChildren(makeNav('全部邮件', '', 'inbox', catalog.length), make('p','nav-label','按发件人分类'),
+      ...groups.map((name, index) => makeNav(name, name, groupIcons[index], counts.get(name) || 0)));
+    const scoped = state.group ? catalog.filter(row => row.senderGroup === state.group) : catalog;
+    const senders = new Map();
+    for (const row of scoped) {
+      const current = senders.get(row.senderKey);
+      if (current) {
+        current.count++;
+        if (!current.name && row.senderName) current.name = row.senderName;
+      } else senders.set(row.senderKey, { name: row.senderName, email: row.senderEmail, count: 1 });
+    }
+    const senderChoices = [...senders].map(([key,{name,email,count}]) => [key, `${name && email && name !== email ? `${name} <${email}>` : name || email || '未知发件人'} · ${count}封`]);
+    senderChoices.sort((a,b) => a[1].localeCompare(b[1], 'zh-CN'));
+    state.sender = fillSelect($('sender'), [['','全部发件人'], ...senderChoices], state.sender);
+    const types = new Set(state.group ? typesFor(state.group) : groups.flatMap(typesFor));
+    state.type = fillSelect($('type'), [['','全部类型'], ...types], state.type);
+    state.discipline = fillSelect($('discipline'), [['','全部学科'], ...subjects], state.discipline);
+    fillSelect($('mobile-group'), [['','所有发件人类别'], ...groups], state.group);
+    $('catalog-heading').textContent = state.group || '全部邮件';
+    $('current-section').textContent = state.group || '全部邮件';
+    $('stat-all').textContent = number.format(catalog.length);
+    $('stat-lecture').textContent = number.format(catalog.filter(row => row.type === '讲座').length);
+    const added = catalog.length - initialSize;
+    const coverage = localPage
+      ? (!seed.demo && seed.note) || '导入校园邮箱的邮件，即可按发件人、内容和讲座学科浏览。'
+      : '这里展示合成邮件。下载离线版，在自己的电脑上导入真实邮件。';
+    $('coverage').textContent = [coverage, added > 0 ? `另在本机导入 ${number.format(added)} 封。` : '', storageWarning].filter(Boolean).join(' ');
+  }
+
+  function mailTags(row) {
+    const tags = make('span','tags');
+    tags.append(make('span',`tag${row.type === '讲座' ? ' lecture' : ''}`,row.type));
+    for (const label of row.disciplines) tags.append(make('span',`tag ${label === '待确认' ? 'review' : 'subject'}`,label));
+    if (row.images?.length) tags.append(make('span','tag image-tag',row.type === '讲座' ? '有海报' : '有图片'));
+    return tags;
+  }
+
+  function mailItem(row) {
+    const item = make('button','mail-row');
+    item.type = 'button';
+    item.dataset.key = row.key;
+    const mark = make('span','sender-mark',[...displaySender(row)][0] || '?');
+    mark.setAttribute('aria-hidden','true');
+    mark.dataset.kind = {'图书馆':'library','校团委':'league','个人发件人':'person'}[row.senderGroup] || '';
+    const content = make('span','mail-details');
+    const meta = make('span','mail-meta');
+    meta.append(make('span','mail-sender',displaySender(row)),mailTags(row));
+    const snippet = row.body ? row.body.replace(/\s+/g, ' ').slice(0, 190) : '此邮件没有可显示的文本正文';
+    content.append(meta,make('span','mail-title',row.subject || '（无主题）'),make('span','mail-snippet',snippet));
+    const date = make('span','mail-time',formatDate(row.date,shortDate) || '日期未知');
+    item.append(mark,content,date);
+    return item;
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    state.type = '';
+    if (mode === 'other' || mode === 'all') state.discipline = '';
+    $('type').value = state.type;
+    $('discipline').value = state.discipline;
+    renderResults(true);
+  }
+
+  function renderResults(reset = false) {
+    if (reset) state.page = 1;
+    const words = searchText(state.query).trim().split(/\s+/).filter(Boolean);
+    const visible = catalog.filter(row => (!state.group || row.senderGroup === state.group)
+      && (!state.sender || row.senderKey === state.sender)
+      && (!state.type || row.type === state.type)
+      && (!state.discipline || row.disciplines.includes(state.discipline))
+      && (state.mode !== 'lecture' || row.type === '讲座')
+      && (state.mode !== 'other' || row.type !== '讲座')
+      && (state.mode !== 'review' || row.needsReview)
+      && words.every(word => row.searchIndex.includes(word)));
+    const direction = state.sort === 'new' ? -1 : 1;
+    visible.sort((a,b) => (Number.isFinite(b.datetime) - Number.isFinite(a.datetime)) || direction * ((a.datetime || 0) - (b.datetime || 0)) || a.subject.localeCompare(b.subject,'zh-CN'));
+    const pages = Math.max(1,Math.ceil(visible.length / pageSize));
+    state.page = Math.min(state.page,pages);
+    const list = $('mail-list');
+    $('result-count').textContent = `${number.format(visible.length)} 封邮件`;
+    for (const btn of $('modes').querySelectorAll('button')) btn.setAttribute('aria-pressed',String(btn.dataset.mode === state.mode));
+    list.setAttribute('aria-busy','false');
+    if (visible.length) {
+      const from = (state.page - 1) * pageSize;
+      list.replaceChildren(...visible.slice(from,from + pageSize).map(mailItem));
+    } else {
+      const empty = make('div','empty');
+      setIcon(empty,catalog.length ? 'search' : 'mail');
+      const title = catalog.length ? '没有符合条件的邮件' : localPage ? '还没有导入邮件' : '这里没有示例邮件';
+      const label = catalog.length ? '清除搜索和筛选' : '选择邮件文件';
+      empty.append(make('h3','',title),make('p','',catalog.length ? '可以调整发件人、类型、学科或搜索词。' : '支持 EML、MBOX 和 JSON 批量导入。'));
+      const btn = make('button','button quiet',label);
+      btn.type = 'button';
+      btn.onclick = catalog.length ? resetFilters : openImport;
+      if (catalog.length || localPage) empty.append(btn);
+      list.replaceChildren(empty);
+    }
+    $('pagination').hidden = pages < 2;
+    $('prev').disabled = state.page <= 1;
+    $('next').disabled = state.page >= pages;
+    $('page-count').textContent = `${state.page} / ${pages}`;
+  }
+
+  function resetFilters() {
+    Object.assign(state,{group:'',sender:'',type:'',discipline:'',mode:'all',query:''});
+    $('query').value = '';
+    showFilters();renderResults(true);
+  }
+
+  function selectGroup(group) {
+    Object.assign(state,{group,sender:'',type:'',discipline:'',mode:'all'});
+    showFilters();renderResults(true);
+  }
+
+  function linkBody(container, body) {
+    const nodes = [];
+    let from = 0;
+    for (const match of body.matchAll(/https?:\/\/[^\s<>"，。；）】》]+/gi)) {
+      const href = match[0].replace(/[),.;]+$/u,'');
+      if (!href) continue;
+      nodes.push(document.createTextNode(body.slice(from,match.index)));
+      const link = make('a','',href);
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      nodes.push(link);
+      from = match.index + href.length;
+    }
+    nodes.push(document.createTextNode(body.slice(from)));
+    container.replaceChildren(...nodes);
+  }
+
+  function editTypeChanged() {
+    $('edit-subjects').hidden = $('edit-type').value !== '讲座';
+  }
+
+  function showReader(key, reopen = false) {
+    const row = catalog.find(entry => entry.key === key);
+    if (!row) return;
+    state.active = key;
+    $('reader-subject').textContent = row.subject || '（无主题）';
+    $('reader-tags').replaceChildren(make('span','tag',row.senderGroup),mailTags(row));
+    $('reader-meta').textContent = [displaySender(row),row.senderName && row.senderName !== row.senderEmail ? row.senderEmail : '',formatDate(row.date,longDate) || '日期未知',row.folder].filter(Boolean).join(' · ');
+    const original = $('reader-original');
+    original.hidden = !/^mail-data\/originals\/[a-f\d]+\.eml$/.test(row.original || '');
+    if (!original.hidden) {
+      original.href = row.original;
+      original.download = `${(row.subject || '邮件').replace(/[<>:"/\\|?*\u0000-\u001f]/g,' ').slice(0,90)}.eml`;
+    } else original.removeAttribute('href');
+    linkBody($('reader-body'),row.body || '此邮件没有可显示的文本正文。图片海报和附件请在学校邮箱原件中查看。');
+    const gallery = $('reader-images');
+    const pictures = (Array.isArray(row.images) ? row.images : []).filter(image => /^[a-f\d]+\.(?:png|jpe?g|webp|gif)$/.test(image.file));
+    gallery.hidden = !pictures.length;
+    gallery.replaceChildren(...pictures.map((picture,index) => {
+      const figure = make('figure');
+      const link = make('a');
+      link.href = `mail-data/images/${picture.file}`;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      const image = make('img');
+      image.alt = picture.name || `邮件图片 ${index + 1}`;
+      image.loading = 'lazy';
+      image.src = link.href;
+      link.append(image);figure.append(link);
+      return figure;
+    }));
+    $('reader-attachments').hidden = !row.attachments?.length;
+    $('reader-attachments').textContent = row.attachments?.length ? `附件名称 · ${row.attachments.join('、')}` : '';
+    if (!localPage) {
+      $('reader').showModal();
+      $('reader').scrollTop = 0;
+      return;
+    }
+    fillSelect($('edit-group'),groups,row.senderGroup);
+    fillSelect($('edit-type'),typesFor(row.senderGroup),row.type);
+    $('edit-subject-options').replaceChildren(...subjects.map(subject => {
+      const label = make('label');
+      const input = make('input');
+      input.type = 'checkbox';
+      input.value = subject;
+      input.checked = row.disciplines.includes(subject);
+      label.append(input,document.createTextNode(subject));
+      return label;
+    }));
+    editTypeChanged();
+    if (!reopen) {
+      $('edit-details').open = false;
+      $('edit-status').textContent = '';
+      $('reader').showModal();
+      $('reader').scrollTop = 0;
+    }
+  }
+
+  function openImport() {
+    if (!localPage) return;
+    $('import-status').textContent = '';
+    $('import-dialog').showModal();
+  }
+
+  async function importFiles(files) {
+    if (!localPage || !files.length || $('import-files').disabled) return;
+    const status = $('import-status');
+    $('import-files').disabled = true;
+    status.textContent = `正在读取 ${files.length} 个文件…`;
+    try {
+      const result = await parseFiles(files);
+      const incoming = new Map();
+      const known = new Set();
+      const knownWithoutId = new Set();
+      for (const row of rows.values()) {
+        const fingerprint = identity({...row,messageId:''});
+        known.add(fingerprint);
+        if (!row.messageId) knownWithoutId.add(fingerprint);
+      }
+      for (const row of result.rows) {
+        const key = identity(row);
+        const fingerprint = identity({...row,messageId:''});
+        const duplicatesAnUnidentifiedMail = (row.messageId ? knownWithoutId : known).has(fingerprint);
+        if (!rows.has(key) && !incoming.has(key) && !duplicatesAnUnidentifiedMail) {
+          incoming.set(key,row);
+          known.add(fingerprint);
+          if (!row.messageId) knownWithoutId.add(fingerprint);
+        }
+      }
+      const persisted = incoming.size && db ? await save(incoming,null,true) : false;
+      const imported = persisted || [...incoming];
+      for (const [key,row] of imported) rows.set(key,row);
+      rebuild();resetFilters();
+      const skipped = result.rows.length - imported.length;
+      const messages = [`新增 ${imported.length} 封，跳过 ${skipped} 封重复邮件。`];
+      if (!persisted && imported.length) messages.push('此浏览器无法访问本地存储，关闭页面后本次导入会清除。');
+      if (result.errors.length) messages.push(...result.errors.slice(0,4),...(result.errors.length > 4 ? [`另有 ${result.errors.length - 4} 个文件未成功读取。`] : []));
+      status.textContent = messages.join('\n');
+    } catch {
+      status.textContent = '导入未保存。请确认浏览器本地存储可用，并重试。';
+    } finally {
+      $('import-files').disabled = false;
+      $('import-files').value = '';
+    }
+  }
+
+  $('groups').addEventListener('click',event => {
+    const btn = event.target.closest('button[data-group]');
+    if (btn) selectGroup(btn.dataset.group);
+  });
+  $('mobile-group').onchange = event => selectGroup(event.target.value);
+  $('query').oninput = event => { state.query = event.target.value;renderResults(true); };
+  $('sender').onchange = event => { state.sender = event.target.value;renderResults(true); };
+  $('sort').onchange = event => { state.sort = event.target.value;renderResults(true); };
+  $('type').onchange = event => {
+    state.type = event.target.value;
+    if (state.type) {
+      state.mode = 'all';
+      if (state.type !== '讲座') $('discipline').value = state.discipline = '';
+    }
+    renderResults(true);
+  };
+  $('discipline').onchange = event => {
+    state.discipline = event.target.value;
+    if (state.discipline && state.mode !== 'review') state.mode = 'lecture';
+    if (state.discipline && state.type !== '讲座') $('type').value = state.type = '';
+    renderResults(true);
+  };
+  for (const btn of document.querySelectorAll('button[data-mode]')) btn.onclick = () => setMode(btn.dataset.mode);
+  $('prev').onclick = () => {state.page--;renderResults();$('catalog-heading').scrollIntoView({block:'start'});};
+  $('next').onclick = () => {state.page++;renderResults();$('catalog-heading').scrollIntoView({block:'start'});};
+  $('mail-list').onclick = event => {
+    const item = event.target.closest('button[data-key]');
+    if (item) showReader(item.dataset.key);
+  };
+  $('edit-group').onchange = event => {fillSelect($('edit-type'),typesFor(event.target.value),$('edit-type').value);editTypeChanged();};
+  $('edit-type').onchange = editTypeChanged;
+  $('editor-form').onsubmit = async event => {
+    event.preventDefault();
+    if (!localPage) return;
+    const current = catalog.find(row => row.key === state.active);
+    if (!current) return;
+    const checks = [...$('edit-subject-options').querySelectorAll('input:checked')].map(input => input.value);
+    const disciplines = checks.filter(value => value !== '待确认');
+    const row = {...rows.get(current.key),userType:$('edit-type').value,userDisciplines:disciplines.length ? disciplines : ['待确认']};
+    const group = $('edit-group').value;
+    const rule = group === current.senderGroup ? null : {key:current.senderKey,group};
+    try {
+      const persisted = await save([[current.key,row]],rule);
+      rows.set(current.key,row);
+      if (rule) senderRules[rule.key] = rule.group;
+      rebuild();showFilters();renderResults();showReader(current.key,true);
+      $('edit-status').textContent = persisted ? '已保存' : '已在本页更新';
+    } catch {
+      $('edit-status').textContent = '本地保存失败，请重试。';
+    }
+  };
+  $('import-open').onclick = openImport;
+  $('import-files').onchange = event => importFiles([...event.target.files]);
+  $('drop-zone').ondragover = event => {event.preventDefault();$('drop-zone').classList.add('drag');};
+  $('drop-zone').ondragleave = () => $('drop-zone').classList.remove('drag');
+  $('drop-zone').ondrop = event => {event.preventDefault();$('drop-zone').classList.remove('drag');importFiles([...event.dataTransfer.files]);};
+  for (const btn of document.querySelectorAll('[data-close]')) btn.onclick = () => $(btn.dataset.close).close();
+  $('reader').addEventListener('close',() => $('reader-images').replaceChildren());
+
+  async function start() {
+    if (!localPage) {
+      $('scope').textContent = '公开示例';
+      $('privacy-label').textContent = '仅展示合成邮件';
+      $('download-local').hidden = !seed.demo;
+      $('import-open').hidden = true;
+      $('edit-details').hidden = true;
+      rebuild();showFilters();renderResults();
+      return;
+    }
+    try {
+      db = await getDatabase();
+      const [saved,rules] = await Promise.all([readStore('messages'),readStore('senders')]);
+      for (const row of saved) rows.set(identity(row),row);
+      for (const rule of rules) senderRules[rule.key] = rule.group;
+    } catch {
+      db = null;
+      storageWarning = '当前浏览器无法保存本机导入。';
+    }
+    rebuild();showFilters();renderResults();
+    $('import-open').disabled = false;
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>

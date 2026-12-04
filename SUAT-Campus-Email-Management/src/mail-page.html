@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>校园邮件档案</title>
+  <style>/* INLINE_CSS */</style>
+</head>
+<body>
+  <a class="skip" href="#inbox">跳到邮件</a>
+  <div class="shell">
+    <aside class="rail" aria-label="按来源浏览">
+      <div class="brand"><span class="brand-mark" data-icon="mail"></span><div>校园邮件档案<span>深圳理工大学 · 个人档案</span></div></div>
+      <nav id="groups" aria-label="发件人类别"></nav>
+      <div class="rail-foot"><span data-icon="lock"></span><span id="privacy-label">仅存于本机浏览器</span></div>
+    </aside>
+
+    <main id="inbox">
+      <header class="top">
+        <span class="breadcrumb">邮件 / <strong id="current-section">全部邮件</strong></span>
+        <div class="actions">
+          <a class="button quiet" href="https://mail.suat-sz.edu.cn/" target="_blank" rel="noopener noreferrer">打开学校邮箱</a>
+          <a class="button primary" id="download-local" href="./index.html" download="SUAT-Campus-Email-Management.html" hidden>下载离线版</a>
+          <button class="button primary" id="import-open" disabled><span data-icon="plus"></span>导入邮件</button>
+        </div>
+      </header>
+
+      <section class="intro" aria-labelledby="headline">
+        <div class="intro-copy"><div class="scope" id="scope">我的校园收件箱</div><h1 id="headline">校内讲座与通知</h1><p id="coverage">正在读取本地档案…</p></div>
+        <div class="summary" aria-label="档案概览">
+          <button type="button" data-mode="all"><span>已收录邮件</span><strong id="stat-all">—</strong></button>
+          <button type="button" data-mode="lecture"><span>讲座邮件</span><strong id="stat-lecture">—</strong></button>
+        </div>
+      </section>
+
+      <section class="catalog" aria-labelledby="catalog-heading">
+        <div class="catalog-head"><div><h2 id="catalog-heading">全部邮件</h2><p id="result-count" aria-live="polite">正在载入…</p></div>
+          <label class="search"><span data-icon="search"></span><input type="search" id="query" placeholder="搜索标题、发件人、正文" aria-label="搜索标题、发件人、正文"></label>
+        </div>
+        <div class="filter-bar">
+          <label><span>发件人</span><select id="sender" aria-label="具体发件人"></select></label>
+          <label><span>内容类型</span><select id="type"></select></label>
+          <label><span>讲座学科</span><select id="discipline"></select></label>
+          <label class="group-filter"><span>发件人类别</span><select id="mobile-group"></select></label>
+        </div>
+        <div class="view-row"><div id="modes" class="modes" aria-label="邮件范围">
+          <button type="button" data-mode="all" aria-pressed="true">全部</button>
+          <button type="button" data-mode="lecture" aria-pressed="false">讲座</button>
+          <button type="button" data-mode="other" aria-pressed="false">其他</button>
+          <button type="button" data-mode="review" aria-pressed="false">待确认</button>
+        </div>
+          <label class="sort-label"><span class="sr-only">排序方式</span><select id="sort"><option value="new">最新邮件优先</option><option value="old">最早邮件优先</option></select></label></div>
+        <div id="mail-list" aria-busy="true"></div>
+        <div class="pagination" id="pagination" hidden><button type="button" id="prev" class="button quiet">上一页</button><span id="page-count"></span><button type="button" id="next" class="button quiet">下一页</button></div>
+      </section>
+      <p class="footer">校园邮件档案<span> · </span>本机查看</p>
+    </main>
+  </div>
+
+  <dialog id="reader" aria-labelledby="reader-subject">
+    <div class="dialog-head"><span>邮件详情</span><button type="button" class="icon-button" data-close="reader" aria-label="关闭邮件详情" data-icon="close"></button></div>
+    <div class="dialog-body">
+      <div id="reader-tags" class="tags"></div><h2 id="reader-subject"></h2>
+      <div class="reader-info"><div id="reader-meta" class="reader-meta"></div><a class="button quiet" id="reader-original" download hidden>保存原邮件</a></div>
+      <div id="reader-body" class="reader-text"></div>
+      <section id="reader-images" class="reader-images" aria-label="邮件图片" hidden></section>
+      <p id="reader-attachments" class="small" hidden></p>
+      <details class="editor" id="edit-details"><summary>修正自动分类</summary>
+        <form id="editor-form">
+          <div class="edit-selects"><label>该发件人的类别<select id="edit-group"></select></label><label>此邮件的内容类型<select id="edit-type"></select></label></div>
+          <fieldset id="edit-subjects"><legend>讲座学科（可多选）</legend><div id="edit-subject-options" class="check-list"></div></fieldset>
+          <button class="button primary" type="submit">保存分类</button><span id="edit-status" role="status"></span>
+        </form>
+      </details>
+    </div>
+  </dialog>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-head"><span>本机导入</span><button class="icon-button" type="button" data-close="import-dialog" aria-label="关闭导入窗口" data-icon="close"></button></div>
+    <div class="dialog-body"><h2 id="import-title">添加邮件</h2><p>在企业微信的邮件列表中选中邮件，右键选择「导出邮件」，再把导出的 EML 文件选到这里。也支持 MBOX 和 JSON。</p>
+      <label class="drop-zone" id="drop-zone"><span data-icon="upload"></span><strong>选择文件</strong><small>或将文件拖到这里</small><input id="import-files" type="file" accept=".eml,.mbox,.json" multiple aria-label="选择要导入的邮件文件"></label>
+      <p id="import-status" class="import-status" role="status"></p>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="seed">/* INLINE_SEED */</script>
+  <script>/* INLINE_IMPORT */</script>
+  <script>/* INLINE_CLASSIFY */</script>
+  <script>/* INLINE_APP */</script>
+</body>
+</html>
