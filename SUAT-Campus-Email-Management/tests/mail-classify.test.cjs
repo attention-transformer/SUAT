@@ -7,7 +7,7 @@ const source = path.join(__dirname, '..', 'src', 'mail-classify.js');
 const sandbox = vm.createContext({});
 if (fs.existsSync(source)) vm.runInContext(fs.readFileSync(source, 'utf8'), sandbox);
 assert.ok(sandbox.CampusClassify, 'the browser script defines CampusClassify');
-const { classify, groups, subjects, typesFor } = sandbox.CampusClassify;
+const { classify, groups, subjects, topics, typesFor } = sandbox.CampusClassify;
 
 const academic = { senderName: '学术邮箱', senderEmail: 'Academic@example.edu' };
 const library = { senderName: '图书馆', senderEmail: 'Library@example.edu' };
@@ -50,4 +50,31 @@ assert.equal(classify({ senderName: '学生心理发展与咨询中心' }).sende
 assert.equal(classify({ senderName: '学生学习书院' }).senderGroup, '教务与学院');
 for (const group of groups) assert.ok(typesFor(group).includes('讲座'));
 assert.ok(subjects.includes('材料'));
+
+const contest = { subject: '关于校园程序设计竞赛报名的通知', body: '请有意向同学报名参加本次竞赛。' };
+assert.deepEqual(
+  [academic, library, youth].map(sender => {
+    const result = classify({ ...sender, ...contest });
+    return [result.senderGroup, result.type, result.topics && Array.from(result.topics)];
+  }),
+  [
+    ['学术邮箱', '竞赛与交流', ['竞赛', '活动报名']],
+    ['图书馆', '其他', ['竞赛', '活动报名']],
+    ['校团委', '校园活动与报名', ['竞赛', '活动报名']],
+  ],
+);
+const opportunities = classify({
+  ...academic,
+  subject: '选课与期末考试安排及校园机会汇总',
+  body: '国家助学金申请已开放。科研实习招募志愿者。',
+});
+assert.deepEqual(Array.from(opportunities.topics), ['选课', '考试', '奖助', '科研与实践']);
+assert.ok(opportunities.topics.every(label => topics.includes(label)));
+assert.deepEqual(Array.from(classify({ ...library, subject: '场馆开放时间' }).topics), []);
+const reply = classify({ ...library, subject: '回复：图书馆开放安排', body: '收到。\n-----原始邮件-----\n程序设计竞赛报名。' });
+assert.deepEqual(Array.from(reply.topics), []);
+const lectureRegistration = classify({ ...academic, subject: '医学影像学术讲座', body: '请同学们于周五前扫码报名。' });
+assert.deepEqual(Array.from(lectureRegistration.topics), ['活动报名']);
+const examRegistration = classify({ ...academic, subject: '大学英语考试', body: '报名方式：登录教务系统，点击报名。' });
+assert.deepEqual(Array.from(examRegistration.topics), ['考试']);
 console.log('CampusClassify browser-contract and classification assertions passed.');

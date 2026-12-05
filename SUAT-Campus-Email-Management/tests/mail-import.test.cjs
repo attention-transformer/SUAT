@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
+const { crc32, deflateSync } = require('node:zlib');
 
 const implementation = path.join(__dirname, '..', 'src', 'mail-import.js');
 if (fs.existsSync(implementation)) require(implementation);
@@ -83,4 +84,118 @@ test('deduplicates message IDs and distinguishes no-ID messages with different d
   assert.notEqual(mail.identity(entry), mail.identity({ ...entry, body: '地点 Y' }));
   assert.notEqual(mail.identity(entry), mail.identity({ ...entry, date: '2026-12-02T08:00:00.000Z' }));
   assert.equal(mail.identity(entry), mail.identity({ ...entry, senderEmail: 'A@EXAMPLE.EDU', folder: '归档' }));
+});
+
+test('retains labeled web links from the HTML alternative while keeping plain body text', () => {
+  const source = [
+    'Subject: 活动报名',
+    'Content-Type: multipart/alternative; boundary="options"',
+    '',
+    '--options', 'Content-Type: text/plain; charset=utf-8', '', '报名请查看通知',
+    '--options', 'Content-Type: text/html; charset=utf-8', '',
+    '<p><a class="cta" href="https://events.example/register?id=1&amp;group=2"> <strong>活动</strong>报名 &amp; 说明 </a></p>',
+    '<p><a href="https://events.example/register?id=1&amp;group=2">再次报名</a></p>',
+    '<p><a href="mailto:info@example.edu">联系邮箱</a><a href="/poster">相对地址</a></p>',
+    '--options--',
+  ].join('\r\n');
+
+  const row = mail.parseEml(source);
+  assert.equal(row.body, '报名请查看通知');
+  assert.deepEqual(row.links, [{
+    label: '活动报名 & 说明',
+    url: 'https://events.example/register?id=1&group=2',
+  }]);
+});
+
+function grayscalePng(width, height) {
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8;
+  const chunk = (kind, content) => {
+    const payload = Buffer.concat([Buffer.from(kind), content]);
+    const size = Buffer.alloc(4);
+    const checksum = Buffer.alloc(4);
+    size.writeUInt32BE(content.length);
+    checksum.writeUInt32BE(crc32(payload));
+    return Buffer.concat([size, payload, checksum]);
+  };
+  return Buffer.concat([
+    Buffer.from('89504e470d0a1a0a', 'hex'),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(Buffer.alloc((width + 1) * height))),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+test('ordinary file import keeps real embedded posters in display order', async () => {
+  const first = grayscalePng(400, 500).toString('base64');
+  const second = grayscalePng(500, 600).toString('base64');
+  const small = grayscalePng(24, 24).toString('base64');
+  const source = [
+    'Subject: 活动海报', 'Content-Type: multipart/related; boundary="event"', '',
+    '--event', 'Content-Type: text/html; charset=utf-8', '',
+    '<p>详见海报</p><img src="cid:first%40id"><img src="cid:second@id"><img src="cid:icon"><img src="https://events.example/remote.png">',
+    '--event', 'Content-Type: image/png; name="第二张.png"', 'Content-ID: <second@id>',
+    'Content-Disposition: inline', 'Content-Transfer-Encoding: base64', '', second,
+    '--event', 'Content-Type: image/png; name="第一张.png"', 'Content-ID: <first@id>',
+    'Content-Disposition: inline', 'Content-Transfer-Encoding: base64', '', first,
+    '--event', 'Content-Type: image/png; name="logo.png"', 'Content-ID: <icon>',
+    'Content-Disposition: inline', 'Content-Transfer-Encoding: base64', '', small,
+    '--event', 'Content-Type: image/png; name="普通附件.png"', 'Content-Disposition: attachment',
+    'Content-Transfer-Encoding: base64', '', first,
+    '--event--',
+  ].join('\r\n');
+
+  const { rows, errors } = await mail.parseFiles([makeFile('活动海报.eml', source)]);
+  assert.deepEqual(errors, []);
+  assert.equal(rows[0].body, '详见海报');
+  assert.deepEqual(rows[0].posters, [
+    { name: '第一张.png', mime: 'image/png', base64: first },
+    { name: '第二张.png', mime: 'image/png', base64: second },
+  ]);
+});
+
+test('loads portable links and raster posters from JSON while ignoring disk paths', async () => {
+  const poster = grayscalePng(420, 620).toString('base64');
+  const source = JSON.stringify({
+    subject: '公开讲座',
+    html: '<p>报名见 <a href="https://events.example/apply">报名表</a></p>',
+    links: [{ label: '官网', url: 'http://events.example/' }, { label: '相对地址', url: '/register' }],
+    posters: [
+      { name: '海报.png', mime: 'image/png', base64: poster },
+      { name: '错误格式.jpg', mime: 'image/jpeg', base64: poster },
+      { name: '未支持图形.svg', mime: 'image/svg+xml', base64: Buffer.from('<svg/>').toString('base64') },
+    ],
+    original: 'mail-data/originals/1.eml',
+    images: [{ name: '其他.png', file: '1.png' }],
+  });
+  const { rows, errors } = await mail.parseFiles([makeFile('邮件.json', source)]);
+  assert.deepEqual(errors, []);
+  assert.equal(rows[0].body, '报名见 报名表');
+  assert.deepEqual(rows[0].links, [
+    { label: '官网', url: 'http://events.example/' },
+    { label: '报名表', url: 'https://events.example/apply' },
+  ]);
+  assert.deepEqual(rows[0].posters, [{ name: '海报.png', mime: 'image/png', base64: poster }]);
+  assert.equal(Object.hasOwn(rows[0], 'original'), false);
+  assert.equal(Object.hasOwn(rows[0], 'images'), false);
+});
+
+test('MBOX import preserves bytes of binary MIME posters', async () => {
+  const poster = grayscalePng(400, 500);
+  const source = Buffer.concat([
+    Buffer.from([
+      'From campus@example.edu Tue Dec 1 14:04:00 2026',
+      'Subject: 活动海报', 'Content-Type: multipart/related; boundary="event"', '',
+      '--event', 'Content-Type: text/html; charset=utf-8', '', '<img src="cid:poster">',
+      '--event', 'Content-Type: image/png; name="海报.png"', 'Content-ID: <poster>',
+      'Content-Transfer-Encoding: binary', '', '',
+    ].join('\r\n')),
+    poster,
+    Buffer.from('\r\n--event--\r\n'),
+  ]);
+  const { rows, errors } = await mail.parseFiles([makeFile('收件箱.mbox', source)]);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(rows[0].posters, [{ name: '海报.png', mime: 'image/png', base64: poster.toString('base64') }]);
 });

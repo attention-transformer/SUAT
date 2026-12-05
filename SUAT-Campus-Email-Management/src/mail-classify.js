@@ -75,8 +75,26 @@
     ['综合素养', /信息素养|学术规范|文献检索|论文写作|学术写作|职业规划|通识|生涯发展|时间管理|公共演讲|留学经验/iu],
   ];
 
+  const activityTerms = '活动|竞赛|大赛|比赛|挑战赛|讲座|培训|工作坊|读书会|交流会|志愿者|夏令营|文化节|公开课';
+  const activityTitle = new RegExp(activityTerms, 'iu');
+  const registrationPrompt = /(?:扫码|点击|立即|在线|开放|开始)报名|报名(?:方式|时间|截止|入口|链接|通道|表单)|\bregister (?:now|online)\b/iu;
+  const activityRegistration = new RegExp(
+    `(?:${activityTerms})[^\\n。；;!?！？]{0,18}(?:报名|预约参加)|报名(?:参加|参与)?[^\\n。；;!?！？]{0,12}(?:${activityTerms})|\\bevent registration\\b`,
+    'iu',
+  );
+  const registrationTopic = '活动报名';
+  const topicPatterns = [
+    ['竞赛', /竞赛|大赛|比赛|挑战赛|锦标赛|选拔赛|联赛|\b(?:competitions?|hackathons?)\b/iu],
+    ['选课', /选课|退课|补选课程|改选课程|退补选|补退选|课程增选|\bcourse (?:selection|enrollment)\b/iu],
+    ['考试', /考试|补考|缓考|考务|考场|四(?:、|与|和)?六级|\b(?:exams?|examinations?)\b/iu],
+    ['奖助', /奖助|奖学金|助学金|助学贷款|学生资助|困难补助|勤工助学|\bscholarships?\b/iu],
+    [registrationTopic, activityRegistration],
+    ['科研与实践', /科研(?:项目|实习|实践|招募|训练|机会|申报)|课题(?:申报|征集|招募|项目)|课题组招新|项目(?:申报|立项)|本科生(?:科研|创新训练)|实验室招(?:募|新)|科研助理|社会实践|专业实践|暑期实践|实习(?:招募|申请)|攀登计划|大创项目|创新创业训练|三下乡|research (?:internship|opportunit(?:y|ies))/iu],
+  ];
+
   const groups = Object.freeze(Object.keys(contentRules));
   const subjects = Object.freeze([...disciplinePatterns.map(([name]) => name), unknownDiscipline]);
+  const topics = Object.freeze(topicPatterns.map(([name]) => name));
 
   const lectureTerms = /讲座|公开课|报告会|学术沙龙|(?:学术|邀请|特邀|专题|专场|系列|前沿|学科|名家|专家)报告|主旨报告|学术研讨会|学术分享会|技术分享会|\b(?:seminar|webinar|lecture|research talk|academic talk|colloquium)\b/iu;
   const followUp = /取消|改期|延期|更期|时间调整|地点调整|地点变更|时间更新|变更通知|\b(?:cancelled|canceled|postponed|rescheduled)\b/iu;
@@ -162,16 +180,21 @@
     const classificationBody = isForwarded && mainBody.trim().length < 80 ? body : mainBody;
     const type = getType(group, title, classificationBody);
     const disciplines = type === lecture ? classifyDisciplines(title, classificationBody) : [];
+    const topicBody = classificationBody.slice(0, 5000);
+    const topicText = `${title}\n${topicBody}`;
+    const hasRegistrationDetails = activityTitle.test(title) && registrationPrompt.test(topicBody);
     return {
       senderKey: key,
       senderGroup: group,
       type,
       disciplines,
+      topics: topicPatterns.filter(([name, pattern]) => pattern.test(topicText)
+        || (name === registrationTopic && hasRegistrationDetails)).map(([name]) => name),
       needsReview: group === unknownGroup || disciplines.includes(unknownDiscipline),
     };
   }
 
-  const api = Object.freeze({ classify, groups, subjects, typesFor });
+  const api = Object.freeze({ classify, groups, subjects, topics, typesFor });
   globalThis.CampusClassify = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

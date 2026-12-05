@@ -13,7 +13,7 @@ const main = resolve(__dirname, '..');
 test('published HTML contains the synthetic fixture and valid browser scripts', () => {
   const html = readFileSync(resolve(main, 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
-  assert.equal(scripts.length, 4);
+  assert.equal(scripts.length, 5);
   assert.match(scripts[0][1], /application\/json/);
   const seed = JSON.parse(scripts[0][2]);
   const example = JSON.parse(readFileSync(resolve(main, 'data', 'demo-mails.json'), 'utf8'));
@@ -26,6 +26,10 @@ test('published HTML contains the synthetic fixture and valid browser scripts', 
     assert.ok(!Object.hasOwn(message, 'images') && !Object.hasOwn(message, 'original'));
   }
   for (const [, , source] of scripts.slice(1)) new Script(source);
+  assert.match(html, /7 天内截止/);
+  assert.match(html, /仍可报名/);
+  assert.match(html, /id="reader-actions"/);
+  assert.match(html, /id="restore-file"/);
 });
 
 test('public build rejects an external data argument before changing the site', () => {

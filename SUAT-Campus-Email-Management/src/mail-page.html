@@ -28,7 +28,7 @@
       </header>
 
       <section class="intro" aria-labelledby="headline">
-        <div class="intro-copy"><div class="scope" id="scope">我的校园收件箱</div><h1 id="headline">校内讲座与通知</h1><p id="coverage">正在读取本地档案…</p></div>
+        <div class="intro-copy"><div class="scope" id="scope">我的校园收件箱</div><h1 id="headline">校内讲座与通知</h1><p id="coverage">正在读取本地档案…</p><p id="archive-meta" class="archive-meta" hidden></p></div>
         <div class="summary" aria-label="档案概览">
           <button type="button" data-mode="all"><span>已收录邮件</span><strong id="stat-all">—</strong></button>
           <button type="button" data-mode="lecture"><span>讲座邮件</span><strong id="stat-lecture">—</strong></button>
@@ -39,19 +39,28 @@
         <div class="catalog-head"><div><h2 id="catalog-heading">全部邮件</h2><p id="result-count" aria-live="polite">正在载入…</p></div>
           <label class="search"><span data-icon="search"></span><input type="search" id="query" placeholder="搜索标题、发件人、正文" aria-label="搜索标题、发件人、正文"></label>
         </div>
-        <div class="filter-bar">
-          <label><span>发件人</span><select id="sender" aria-label="具体发件人"></select></label>
-          <label><span>内容类型</span><select id="type"></select></label>
-          <label><span>讲座学科</span><select id="discipline"></select></label>
-          <label class="group-filter"><span>发件人类别</span><select id="mobile-group"></select></label>
+        <div class="notice-quick" id="notice-quick" aria-label="按报名时间筛选">
+          <button class="button quiet" type="button" data-when="" aria-pressed="true">全部时间</button>
+          <button class="button quiet" type="button" data-when="due" aria-pressed="false">7 天内截止</button>
+          <button class="button quiet" type="button" data-when="open" aria-pressed="false">仍可报名</button>
         </div>
+        <details class="mobile-advanced" id="advanced-filters" open>
+          <summary id="advanced-summary">更多筛选</summary>
+          <div class="filter-bar">
+            <label><span>内容标签</span><select id="topic"></select></label>
+            <label><span>发件人</span><select id="sender" aria-label="具体发件人"></select></label>
+            <label><span>内容类型</span><select id="type"></select></label>
+            <label><span>讲座学科</span><select id="discipline"></select></label>
+            <label class="group-filter"><span>发件人类别</span><select id="mobile-group"></select></label>
+          </div>
+        </details>
         <div class="view-row"><div id="modes" class="modes" aria-label="邮件范围">
           <button type="button" data-mode="all" aria-pressed="true">全部</button>
           <button type="button" data-mode="lecture" aria-pressed="false">讲座</button>
           <button type="button" data-mode="other" aria-pressed="false">其他</button>
           <button type="button" data-mode="review" aria-pressed="false">待确认</button>
         </div>
-          <label class="sort-label"><span class="sr-only">排序方式</span><select id="sort"><option value="new">最新邮件优先</option><option value="old">最早邮件优先</option></select></label></div>
+          <label class="sort-label"><span class="sr-only">排序方式</span><select id="sort"><option value="new">最新邮件优先</option><option value="old">最早邮件优先</option><option value="deadline">临近截止优先</option></select></label></div>
         <div id="mail-list" aria-busy="true"></div>
         <div class="pagination" id="pagination" hidden><button type="button" id="prev" class="button quiet">上一页</button><span id="page-count"></span><button type="button" id="next" class="button quiet">下一页</button></div>
       </section>
@@ -64,7 +73,12 @@
     <div class="dialog-body">
       <div id="reader-tags" class="tags"></div><h2 id="reader-subject"></h2>
       <div class="reader-info"><div id="reader-meta" class="reader-meta"></div><a class="button quiet" id="reader-original" download hidden>保存原邮件</a></div>
+      <div class="notice-facts" id="reader-facts" hidden></div>
+      <div class="reader-actions" id="reader-actions" hidden></div>
+      <p class="small" id="reader-action-status" role="status" hidden></p>
+      <details id="reader-evidence" class="reader-evidence" hidden><summary>核对时间原文</summary><div id="reader-evidence-text"></div></details>
       <div id="reader-body" class="reader-text"></div>
+      <div id="reader-links" class="reader-link-list" hidden></div>
       <section id="reader-images" class="reader-images" aria-label="邮件图片" hidden></section>
       <p id="reader-attachments" class="small" hidden></p>
       <details class="editor" id="edit-details"><summary>修正自动分类</summary>
@@ -81,6 +95,14 @@
     <div class="dialog-head"><span>本机导入</span><button class="icon-button" type="button" data-close="import-dialog" aria-label="关闭导入窗口" data-icon="close"></button></div>
     <div class="dialog-body"><h2 id="import-title">添加邮件</h2><p>在企业微信的邮件列表中选中邮件，右键选择「导出邮件」，再把导出的 EML 文件选到这里。也支持 MBOX 和 JSON。</p>
       <label class="drop-zone" id="drop-zone"><span data-icon="upload"></span><strong>选择文件</strong><small>或将文件拖到这里</small><input id="import-files" type="file" accept=".eml,.mbox,.json" multiple aria-label="选择要导入的邮件文件"></label>
+      <div class="import-tools">
+        <button type="button" class="button quiet" id="choose-folder" hidden>选择文件夹</button>
+        <input id="import-folder" type="file" webkitdirectory multiple hidden>
+        <button type="button" class="button quiet" id="backup-archive">下载档案备份</button>
+        <button type="button" class="button quiet" id="restore-archive">恢复档案备份</button>
+        <input id="restore-file" type="file" accept=".json" hidden>
+      </div>
+      <p class="small">备份文件含邮件正文和分类修正，请保存在自己的设备。</p>
       <p id="import-status" class="import-status" role="status"></p>
     </div>
   </dialog>
@@ -88,6 +110,7 @@
   <script type="application/json" id="seed">/* INLINE_SEED */</script>
   <script>/* INLINE_IMPORT */</script>
   <script>/* INLINE_CLASSIFY */</script>
+  <script>/* INLINE_NOTICES */</script>
   <script>/* INLINE_APP */</script>
 </body>
 </html>

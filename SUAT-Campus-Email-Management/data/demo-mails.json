@@ -3,33 +3,33 @@
   "messages": [
     {
       "senderName": "学术邮箱", "senderEmail": "academic@campus.example", "subject": "【演示讲座】深度学习在医学影像分割中的应用",
-      "body": "这是合成示例。\n报告题目：深度学习在医学影像分割中的应用。\n报告人：示例研究员。\n演示内容涵盖神经网络和角膜 OCT 图像。",
-      "date": "2026-02-06T02:00:00Z", "messageId": "demo-01@campus.example", "attachments": [], "folder": "合成示例"
+      "body": "这是合成示例。\n报告题目：深度学习在医学影像分割中的应用。\n报告人：示例研究员。\n报名截止：2026年12月8日 18:00\n活动时间：2026年12月10日 19:00\n地点：示例教学楼 A101\n报名入口：https://forms.campus.example/medical-imaging\n演示内容涵盖神经网络和角膜 OCT 图像。",
+      "date": "2026-12-04T02:00:00Z", "messageId": "demo-01@campus.example", "attachments": [], "folder": "合成示例"
     },
     {
       "senderName": "学术通知", "senderEmail": "academic@campus.example", "subject": "【演示讲座】纳米材料表征方法",
-      "body": "这是合成示例。\n报告题目：纳米材料表征方法。\n示例报告介绍显微成像与材料结构分析。",
-      "date": "2026-02-05T02:00:00Z", "messageId": "demo-02@campus.example", "attachments": [], "folder": "合成示例"
+      "body": "这是合成示例。\n报告题目：纳米材料表征方法。\n示例报告介绍显微成像与材料结构分析。\n报名已满。\n活动时间：2026年12月9日 14:00",
+      "date": "2026-12-03T02:00:00Z", "messageId": "demo-02@campus.example", "attachments": [], "folder": "合成示例"
     },
     {
       "senderName": "学术邮箱", "senderEmail": "academic@campus.example", "subject": "【会议通知】校内教学研讨会征稿（演示）",
-      "body": "这是合成示例。会议通知包含征稿范围和提交摘要的示例要求。",
-      "date": "2026-02-04T02:00:00Z", "messageId": "demo-03@campus.example", "attachments": [], "folder": "合成示例"
+      "body": "这是合成示例。会议通知包含征稿范围和提交摘要的示例要求。\n投稿截止：2026年12月6日 17:00",
+      "date": "2026-12-02T02:00:00Z", "messageId": "demo-03@campus.example", "attachments": [], "folder": "合成示例"
     },
     {
       "senderName": "图书馆邮箱", "senderEmail": "library@campus.example", "subject": "【演示通知】文献数据库检索培训",
       "body": "这是合成示例。培训包含关键词检索、查找全文和导出参考文献。",
-      "date": "2026-02-03T02:00:00Z", "messageId": "demo-04@campus.example", "attachments": [], "folder": "合成示例"
+      "date": "2026-12-01T02:00:00Z", "messageId": "demo-04@campus.example", "attachments": [], "folder": "合成示例"
     },
     {
       "senderName": "校团委", "senderEmail": "youth@campus.example", "subject": "【演示通知】校园志愿服务活动招募",
-      "body": "这是合成示例。新生指引志愿服务招募及培训安排。",
-      "date": "2026-02-02T02:00:00Z", "messageId": "demo-05@campus.example", "attachments": [], "folder": "合成示例"
+      "body": "这是合成示例。新生指引志愿服务招募及培训安排。\n报名截止：2026年12月14日\n报名入口：https://forms.campus.example/volunteer",
+      "date": "2026-11-30T02:00:00Z", "messageId": "demo-05@campus.example", "attachments": [], "folder": "合成示例"
     },
     {
       "senderName": "示例同学", "senderEmail": "student@campus.example", "subject": "【演示转发】概率论与数学建模公开课",
       "body": "这是合成示例。\n公开课主题：概率论与数学建模。",
-      "date": "2026-02-01T02:00:00Z", "messageId": "demo-06@campus.example", "attachments": [], "folder": "合成示例"
+      "date": "2026-11-29T02:00:00Z", "messageId": "demo-06@campus.example", "attachments": [], "folder": "合成示例"
     }
   ]
 }

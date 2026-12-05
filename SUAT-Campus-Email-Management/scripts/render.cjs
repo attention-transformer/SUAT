@@ -14,6 +14,7 @@ function renderPage(input, output) {
     .replace('/* INLINE_SEED */', () => seed)
     .replace('/* INLINE_IMPORT */', () => readSource('mail-import.js'))
     .replace('/* INLINE_CLASSIFY */', () => readSource('mail-classify.js'))
+    .replace('/* INLINE_NOTICES */', () => readSource('mail-notices.js'))
     .replace('/* INLINE_APP */', () => readSource('mail-app.js'));
   mkdirSync(dirname(output), { recursive: true });
   writeFileSync(output, page, 'utf8');

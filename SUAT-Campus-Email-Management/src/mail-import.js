@@ -132,12 +132,15 @@
     });
   }
 
-  function textFromHtml(html) {
+  function visibleHtml(html) {
     // Work on strings so mail markup never creates page nodes or requests its resources.
-    const stripped = html
+    return html
       .replace(/<!--[\s\S]*?(?:-->|$)/g, '')
-      .replace(/<\s*(script|style|head|iframe|object|svg|template)\b(?:"[^"]*"|'[^']*'|[^'">])*?>[\s\S]*?(?:<\s*\/\s*\1\s*>|$)/gi, '')
-      .replace(/[\r\n\t]+/g, ' ')
+      .replace(/<\s*(script|style|head|iframe|object|svg|template)\b(?:"[^"]*"|'[^']*'|[^'">])*?>[\s\S]*?(?:<\s*\/\s*\1\s*>|$)/gi, '');
+  }
+
+  function textFromHtml(html) {
+    const stripped = visibleHtml(html).replace(/[\r\n\t]+/g, ' ')
       .replace(/<(\/)?([a-z][\w:-]*)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi, (_, closing, rawTag, attributes) => {
         const tag = rawTag.toLowerCase();
         if (tag === 'img' && !closing) {
@@ -149,6 +152,56 @@
       })
       .replace(/<![^>]*>/g, '');
     return decodeEntities(stripped).replace(/[ \t]+/g, ' ').replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{2,}/g, '\n').trim();
+  }
+
+  function htmlAttribute(attributes, name) {
+    const fields = /([^\s/=<>'"]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+    for (const [, attribute, doubleQuoted, singleQuoted, unquoted] of attributes.matchAll(fields)) {
+      if (attribute.toLowerCase() === name) return decodeEntities(doubleQuoted ?? singleQuoted ?? unquoted ?? '');
+    }
+    return '';
+  }
+
+  const maximumLinks = 24;
+
+  function normalizeLinks(value) {
+    if (!Array.isArray(value)) return [];
+    const links = new Map();
+    for (const link of value) {
+      const candidate = safeString(link?.url);
+      if (candidate.length > 4096 || !/^https?:\/\//i.test(candidate) || /[\u0000-\u001f\u007f]/.test(candidate)) continue;
+      let url;
+      try {
+        url = new URL(candidate);
+      } catch {
+        continue;
+      }
+      if (url.username || url.password || links.has(url.href)) continue;
+      const label = safeString(link.label).replace(/\s+/g, ' ').slice(0, 160) || url.hostname;
+      links.set(url.href, { label, url: url.href });
+      if (links.size === maximumLinks) break;
+    }
+    return [...links.values()];
+  }
+
+  function linksFromHtml(html) {
+    const source = visibleHtml(html);
+    const tags = /<(\/)?([a-z][\w:-]*)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+    const links = [];
+    let anchor;
+    for (const match of source.matchAll(tags)) {
+      const [tag, closing, name, attributes] = match;
+      if (name.toLowerCase() !== 'a') continue;
+      if (closing) {
+        if (anchor?.url) {
+          links.push({ label: textFromHtml(source.slice(anchor.start, match.index)), url: anchor.url });
+        }
+        anchor = undefined;
+      } else {
+        anchor = { url: htmlAttribute(attributes, 'href'), start: match.index + tag.length };
+      }
+    }
+    return normalizeLinks(links);
   }
 
   function readPart(part, depth = 0) {
@@ -165,24 +218,26 @@
       const parts = multipartParts(body, boundary).map(partOf);
       const items = parts.map(child => readPart(child, depth + 1));
       const attachments = items.flatMap(item => item.attachments);
+      const links = normalizeLinks(items.flatMap(item => item.links || []));
       if (mime === 'multipart/alternative') {
         const selected = items.findLast(item => item.plain && item.text) || items.findLast(item => item.text);
-        return { text: selected?.text || '', plain: selected?.plain || false, attachments };
+        return { text: selected?.text || '', plain: selected?.plain || false, attachments, links };
       }
       if (mime === 'multipart/related') {
         const start = type.parameters.get('start');
         const index = start ? parts.findIndex(part => part.headers.get('content-id')?.trim() === start) : 0;
         const selected = items[Math.max(0, index)];
-        return { text: selected?.text || '', plain: selected?.plain || false, attachments };
+        return { text: selected?.text || '', plain: selected?.plain || false, attachments, links };
       }
-      return { text: items.map(item => item.text).filter(Boolean).join('\n\n'), plain: items.some(item => item.plain), attachments };
+      return { text: items.map(item => item.text).filter(Boolean).join('\n\n'), plain: items.some(item => item.plain), attachments, links };
     }
 
     if (mime === 'text/plain' || mime === 'text/html') {
       const encoding = (headers.get('content-transfer-encoding') || '').trim().toLowerCase();
       const charset = type.parameters.get('charset');
       const decoded = decode(decodeTransfer(body, encoding), charset);
-      return { text: mime === 'text/plain' ? decoded.trim() : textFromHtml(decoded), plain: mime === 'text/plain', attachments: [] };
+      if (mime === 'text/plain') return { text: decoded.trim(), plain: true, attachments: [] };
+      return { text: textFromHtml(decoded), plain: false, attachments: [], links: linksFromHtml(decoded) };
     }
     return { text: '', plain: false, attachments: [] };
   }
@@ -219,12 +274,13 @@
     return String(value ?? '').trim().replace(/^<\s*|\s*>$/g, '');
   }
 
-  function parseBinary(binary, folder = '') {
+  function parseBinary(binary, folder = '', includePosters = false) {
     const part = partOf(binary.replace(/^\xEF\xBB\xBF/, '').replace(/\r\n?/g, '\n'));
     if (!part.headers.size || !['subject', 'from', 'sender', 'date', 'message-id', 'content-type'].some(name => part.headers.has(name))) {
       throw new Error('缺少可识别的邮件头');
     }
     const content = readPart(part);
+    const posters = includePosters ? embeddedPosters(binary) : [];
     return {
       ...senderFrom(decodeHeader(part.headers.get('from') || part.headers.get('sender'))),
       subject: decodeHeader(part.headers.get('subject')),
@@ -233,6 +289,8 @@
       messageId: cleanId(decodeHeader(part.headers.get('message-id'))),
       attachments: [...new Set(content.attachments)],
       folder: folder || '',
+      ...(content.links?.length ? { links: content.links } : {}),
+      ...(posters.length ? { posters } : {}),
     };
   }
 
@@ -240,7 +298,7 @@
     return parseBinary(binaryInput(source), folder);
   }
 
-  function readMailMedia(source, imageTypes) {
+  function readMailMediaBinary(binary, imageTypes) {
     const parts = [];
     const html = [];
 
@@ -274,18 +332,158 @@
       });
     }
 
-    const binary = binaryInput(source).replace(/^\xEF\xBB\xBF/, '');
-    visit(partOf(binary), 0);
+    visit(partOf(binary.replace(/^\xEF\xBB\xBF/, '')), 0);
     return { parts, html };
   }
 
+  function readMailMedia(source, imageTypes) {
+    return readMailMediaBinary(binaryInput(source), imageTypes);
+  }
+
+  const imageTypes = new Map([
+    ['image/jpeg', 'jpg'], ['image/jpg', 'jpg'], ['image/pjpeg', 'jpg'],
+    ['image/png', 'png'], ['image/gif', 'gif'], ['image/webp', 'webp'],
+  ]);
+  const jpegFrames = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
+  const maximumPosterBytes = 2 * 1024 * 1024;
+  const maximumTotalPosterBytes = 4 * 1024 * 1024;
+  const maximumPosterCount = 4;
+
+  function jpegSize(bytes, data) {
+    if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || data.getUint16(bytes.length - 2) !== 0xffd9) return null;
+    let offset = 2;
+    while (offset + 5 < bytes.length && bytes[offset] === 0xff) {
+      while (bytes[offset] === 0xff) offset++;
+      const marker = bytes[offset++];
+      if (marker === 0xd9 || marker === 0xda || offset + 7 > bytes.length) break;
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+      const length = data.getUint16(offset);
+      if (length < 2 || offset + length > bytes.length) break;
+      if (jpegFrames.has(marker) && length >= 8) return [data.getUint16(offset + 5), data.getUint16(offset + 3)];
+      offset += length;
+    }
+    return null;
+  }
+
+  function webpSize(bytes, data) {
+    if (data.getUint32(0) !== 0x52494646 || data.getUint32(4, true) + 8 !== bytes.length ||
+        data.getUint32(8) !== 0x57454250) return null;
+    const chunk = toBinary(bytes.subarray(12, 16));
+    const chunkLength = data.getUint32(16, true);
+    if (chunkLength > bytes.length - 20) return null;
+    if (chunk === 'VP8X' && chunkLength >= 10) {
+      return [(data.getUint32(24, true) & 0xffffff) + 1,
+        (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16)) + 1];
+    }
+    if (chunk === 'VP8L' && chunkLength >= 5 && bytes[20] === 0x2f) {
+      const size = data.getUint32(21, true);
+      return [(size & 0x3fff) + 1, ((size >>> 14) & 0x3fff) + 1];
+    }
+    if (chunk === 'VP8 ' && chunkLength >= 10 && bytes[23] === 0x9d && bytes[24] === 0x01 && bytes[25] === 0x2a) {
+      return [data.getUint16(26, true) & 0x3fff, data.getUint16(28, true) & 0x3fff];
+    }
+    return null;
+  }
+
+  function rasterSize(bytes, mime) {
+    if (bytes.length < 30) return null;
+    const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    switch (imageTypes.get(mime)) {
+      case 'jpg':
+        return jpegSize(bytes, data);
+      case 'png':
+        if (bytes.length < 45 || data.getUint32(0) !== 0x89504e47 || data.getUint32(4) !== 0x0d0a1a0a ||
+            data.getUint32(8) !== 13 || data.getUint32(12) !== 0x49484452 ||
+            data.getUint32(bytes.length - 8) !== 0x49454e44) return null;
+        return [data.getUint32(16), data.getUint32(20)];
+      case 'gif':
+        if (!/^GIF8[79]a$/.test(toBinary(bytes.subarray(0, 6))) || bytes.at(-1) !== 0x3b) return null;
+        return [data.getUint16(6, true), data.getUint16(8, true)];
+      case 'webp':
+        return webpSize(bytes, data);
+      default:
+        return null;
+    }
+  }
+
+  function posterName(name) {
+    return (safeString(name).split(/[\\/]/).at(-1) || '')
+      .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '')
+      .trim().slice(0, 120);
+  }
+
+  function collectPosters(candidates, read) {
+    const posters = [];
+    const seen = new Set();
+    let total = 0;
+    for (const candidate of candidates) {
+      const limit = Math.min(maximumPosterBytes, maximumTotalPosterBytes - total);
+      const source = read(candidate, limit);
+      if (!source || source.bytes.length > limit) continue;
+      const { bytes, mime, name } = source;
+      const size = rasterSize(bytes, mime);
+      if (!size) continue;
+      const [width, height] = size;
+      const area = width * height;
+      if (width < 240 || height < 240 || area < 90000 || width > 8000 || height > 8000 || area > 25000000) continue;
+      const base64 = btoa(toBinary(bytes));
+      if (seen.has(base64)) continue;
+      seen.add(base64);
+      const canonicalMime = imageTypes.get(mime) === 'jpg' ? 'image/jpeg' : mime;
+      posters.push({ name: posterName(name) || '邮件图片 ' + (posters.length + 1), mime: canonicalMime, base64 });
+      total += bytes.length;
+      if (posters.length === maximumPosterCount || maximumTotalPosterBytes - total < 30) break;
+    }
+    return posters;
+  }
+
+  function normalizePosters(value) {
+    if (!Array.isArray(value)) return [];
+    return collectPosters(value, (item, limit) => {
+      const mime = safeString(item?.mime).toLowerCase();
+      const base64 = item?.base64;
+      if (!imageTypes.has(mime) || typeof base64 !== 'string' || base64.length > 4 * Math.ceil(limit / 3) ||
+          !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) return null;
+      return { bytes: decodeTransfer(base64, 'base64'), mime, name: item.name };
+    });
+  }
+
+  function normalizeReference(value) {
+    const reference = value.trim().replace(/^<|>$/g, '');
+    try {
+      return decodeURIComponent(reference).toLowerCase().replace(/^cid:/, '');
+    } catch {
+      return reference.toLowerCase().replace(/^cid:/, '');
+    }
+  }
+
+  function embeddedPosters(binary) {
+    const { parts, html } = readMailMediaBinary(binary, imageTypes);
+    if (!parts.length) return [];
+    const references = new Map();
+    const tags = /<img\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+    for (const document of html) {
+      for (const [, attributes] of visibleHtml(document).matchAll(tags)) {
+        const reference = normalizeReference(htmlAttribute(attributes, 'src'));
+        if (reference && !references.has(reference)) references.set(reference, references.size);
+      }
+    }
+    const candidates = parts.map(part => ({
+      part,
+      position: references.get(normalizeReference(part.id)) ?? references.get(normalizeReference(part.location)) ?? Infinity,
+    })).filter(({ part, position }) => Number.isFinite(position) ||
+      (part.disposition !== 'attachment' && (part.id || part.disposition === 'inline')),
+    ).sort((left, right) => left.position - right.position);
+    return collectPosters(candidates, ({ part }, limit) => ({ bytes: part.loadBytes(limit), mime: part.type, name: part.name }));
+  }
+
   function mboxEntries(source) {
-    const binary = binaryInput(source).replace(/^\xEF\xBB\xBF/, '').replace(/\r\n?/g, '\n');
-    const envelope = /^From \S+\s+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{2}:\d{2}(?::\d{2})?\s+[^\n]*\b\d{4}\b[^\n]*$/gm;
+    const binary = binaryInput(source).replace(/^\xEF\xBB\xBF/, '');
+    const envelope = /^From \S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+\d{1,2}[ \t]+\d{2}:\d{2}(?::\d{2})?[ \t]+[^\r\n]*\b\d{4}\b[^\r\n]*(?:\r\n|\r|\n|$)/gm;
     const matches = [...binary.matchAll(envelope)];
     if (!matches.length) return binary.trim() ? [binary] : [];
     return matches.map((match, index) => {
-      const start = match.index + match[0].length + 1;
+      const start = match.index + match[0].length;
       const end = matches[index + 1]?.index ?? binary.length;
       return binary.slice(start, end).replace(/^>(?=>*From )/gm, '');
     });
@@ -293,7 +491,7 @@
 
   const safeString = value => typeof value === 'string' ? value.trim() : '';
 
-  function rowFromJson(entry) {
+  function normalizeJson(entry) {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('需要一条邮件对象');
     const rawSender = entry.from ?? entry.sender ?? entry['发件人'];
     const sender = typeof rawSender === 'object' && rawSender ? {
@@ -315,6 +513,10 @@
     const attachments = Array.isArray(rawAttachments) ? rawAttachments : [rawAttachments];
     row.attachments = [...new Set(attachments.map(item => safeString(item?.name ?? item?.filename ?? item)).filter(Boolean))];
     if (!row.subject && !row.body && !row.senderName && !row.senderEmail && !row.messageId) throw new Error('邮件缺少主题、正文或发件人');
+    const links = normalizeLinks([...normalizeLinks(entry.links), ...(html ? linksFromHtml(html) : [])]);
+    const posters = normalizePosters(entry.posters);
+    if (links.length) row.links = links;
+    if (posters.length) row.posters = posters;
     return row;
   }
 
@@ -330,18 +532,18 @@
         switch (ext) {
           case 'eml':
             entries = [await file.arrayBuffer()];
-            read = parseEml;
+            read = entry => parseBinary(binaryInput(entry), '', true);
             break;
           case 'mbox':
             entries = mboxEntries(await file.arrayBuffer());
             if (!entries.length) throw new Error('文件里没有可读邮件');
-            read = entry => parseBinary(entry, folder);
+            read = entry => parseBinary(entry, folder, true);
             break;
           case 'json': {
             const parsed = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
             entries = Array.isArray(parsed) ? parsed : (Object.hasOwn(parsed ?? {}, 'messages') ? parsed.messages : [parsed]);
             if (!Array.isArray(entries)) throw new Error('messages 需要是邮件数组');
-            read = rowFromJson;
+            read = normalizeJson;
             break;
           }
           default:
@@ -382,8 +584,8 @@
     return `mail:${fingerprint(JSON.stringify([sender, isoDate(row.date), safeString(row.subject), body, row.attachments || []]))}`;
   }
 
-  globalThis.CampusImport = { parseEml, parseFiles, identity };
+  globalThis.CampusImport = { parseEml, parseFiles, identity, normalizeJson, normalizeLinks, normalizePosters };
   if (typeof module === 'object' && module.exports) {
-    module.exports = { ...globalThis.CampusImport, readMailMedia };
+    module.exports = { ...globalThis.CampusImport, readMailMedia, rasterSize, imageTypes };
   }
 })();

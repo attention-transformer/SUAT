@@ -18,6 +18,78 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
 @media(max-width:690px){.shell{display:block}.rail{position:static;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line);padding:11px 16px}.rail nav,.rail-foot{display:none}.filter-bar .group-filter{display:grid;order:-1}.top{margin-bottom:13px}.top .breadcrumb{display:none}.actions{width:100%;justify-content:space-between}.intro{padding:20px;gap:15px;align-items:start;flex-direction:column;min-height:0}.summary button{min-height:65px}.summary strong{font-size:1.5rem}.catalog{margin-top:16px}.catalog-head{flex-direction:column;align-items:stretch;gap:8px}.search{width:100%}.filter-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.filter-bar select{max-width:100%}.view-row{gap:6px;align-items:start}.modes button{padding-inline:7px}.sort-label{max-width:126px}.mail-row{grid-template-columns:32px minmax(0,1fr);gap:7px 9px;padding:11px 14px}.sender-mark{width:32px;height:32px}.mail-time{grid-column:2;margin-top:0}.catalog-head,.filter-bar,.view-row{padding-left:14px;padding-right:14px}main{padding-top:13px}}
 @media(max-width:365px){.view-row{flex-wrap:wrap}.mail-title{font-size:15px}.edit-selects{grid-template-columns:1fr}}
 .reader-info{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:13px}.reader-info .reader-meta{padding:0;border:0}.reader-images{display:grid;gap:12px;margin-bottom:13px}.reader-images figure{margin:0}.reader-images img{display:block;max-width:100%;max-height:72vh;object-fit:contain;object-position:left top;border-radius:7px;border:1px solid var(--line)}.reader-images a{display:inline-block}
+
+.mail-snippet { display: block; }
+
+.intro { min-height: 154px; padding-block: 22px; }
+.summary button { min-height: 76px; }
+.intro .archive-meta { margin-top: 7px; font-size: 13px; }
+.notice-quick { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 20px 10px; }
+.notice-quick [aria-pressed="true"] {
+  background: var(--soft);
+  border-color: #a2c4ae;
+  color: var(--green);
+}
+.mobile-advanced summary {
+  width: fit-content;
+  margin: 0 20px 9px;
+  padding: 4px 0;
+  cursor: pointer;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 650;
+}
+.mobile-advanced .filter-bar { margin-top: 1px; }
+
+.notice-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 13px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.notice-fact { min-width: 0; overflow-wrap: anywhere; }
+.notice-status {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #fbefcf;
+  color: #75480c;
+  font-size: 12px;
+  font-weight: 650;
+}
+.tag.topic { background: #f0ebf7; color: #584475; }
+
+#reader-facts {
+  margin-top: 13px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f6faf7;
+}
+.reader-actions, .import-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.reader-link-list { display: grid; gap: 6px; margin-bottom: 15px; overflow-wrap: anywhere; }
+.reader-link-list a { color: var(--green); }
+.reader-evidence { margin-top: 12px; color: var(--muted); font-size: 14px; }
+.reader-evidence summary { cursor: pointer; color: var(--green); font-weight: 650; }
+.reader-evidence div { margin-top: 6px; white-space: pre-line; overflow-wrap: anywhere; }
+
+@media (max-width: 690px) {
+  main { padding: 9px 12px 12px; }
+  .top { margin-bottom: 9px; }
+  .actions { justify-content: flex-start; }
+  .intro { min-height: 0; padding: 13px 16px; }
+  .intro h1 { margin: 4px 0 5px; font-size: 27px; }
+  .summary { display: none; }
+  .catalog { margin-top: 11px; }
+  .catalog-head { padding-top: 12px; }
+  .catalog-head h2 { font-size: 19px; }
+  .notice-quick { padding-inline: 14px; }
+  .notice-quick .button { flex: 1 1 auto; padding-inline: 8px; }
+  .mobile-advanced summary { margin-inline: 14px; }
+}
 </style>
 </head>
 <body>
@@ -40,7 +112,7 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
       </header>
 
       <section class="intro" aria-labelledby="headline">
-        <div class="intro-copy"><div class="scope" id="scope">我的校园收件箱</div><h1 id="headline">校内讲座与通知</h1><p id="coverage">正在读取本地档案…</p></div>
+        <div class="intro-copy"><div class="scope" id="scope">我的校园收件箱</div><h1 id="headline">校内讲座与通知</h1><p id="coverage">正在读取本地档案…</p><p id="archive-meta" class="archive-meta" hidden></p></div>
         <div class="summary" aria-label="档案概览">
           <button type="button" data-mode="all"><span>已收录邮件</span><strong id="stat-all">—</strong></button>
           <button type="button" data-mode="lecture"><span>讲座邮件</span><strong id="stat-lecture">—</strong></button>
@@ -51,19 +123,28 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
         <div class="catalog-head"><div><h2 id="catalog-heading">全部邮件</h2><p id="result-count" aria-live="polite">正在载入…</p></div>
           <label class="search"><span data-icon="search"></span><input type="search" id="query" placeholder="搜索标题、发件人、正文" aria-label="搜索标题、发件人、正文"></label>
         </div>
-        <div class="filter-bar">
-          <label><span>发件人</span><select id="sender" aria-label="具体发件人"></select></label>
-          <label><span>内容类型</span><select id="type"></select></label>
-          <label><span>讲座学科</span><select id="discipline"></select></label>
-          <label class="group-filter"><span>发件人类别</span><select id="mobile-group"></select></label>
+        <div class="notice-quick" id="notice-quick" aria-label="按报名时间筛选">
+          <button class="button quiet" type="button" data-when="" aria-pressed="true">全部时间</button>
+          <button class="button quiet" type="button" data-when="due" aria-pressed="false">7 天内截止</button>
+          <button class="button quiet" type="button" data-when="open" aria-pressed="false">仍可报名</button>
         </div>
+        <details class="mobile-advanced" id="advanced-filters" open>
+          <summary id="advanced-summary">更多筛选</summary>
+          <div class="filter-bar">
+            <label><span>内容标签</span><select id="topic"></select></label>
+            <label><span>发件人</span><select id="sender" aria-label="具体发件人"></select></label>
+            <label><span>内容类型</span><select id="type"></select></label>
+            <label><span>讲座学科</span><select id="discipline"></select></label>
+            <label class="group-filter"><span>发件人类别</span><select id="mobile-group"></select></label>
+          </div>
+        </details>
         <div class="view-row"><div id="modes" class="modes" aria-label="邮件范围">
           <button type="button" data-mode="all" aria-pressed="true">全部</button>
           <button type="button" data-mode="lecture" aria-pressed="false">讲座</button>
           <button type="button" data-mode="other" aria-pressed="false">其他</button>
           <button type="button" data-mode="review" aria-pressed="false">待确认</button>
         </div>
-          <label class="sort-label"><span class="sr-only">排序方式</span><select id="sort"><option value="new">最新邮件优先</option><option value="old">最早邮件优先</option></select></label></div>
+          <label class="sort-label"><span class="sr-only">排序方式</span><select id="sort"><option value="new">最新邮件优先</option><option value="old">最早邮件优先</option><option value="deadline">临近截止优先</option></select></label></div>
         <div id="mail-list" aria-busy="true"></div>
         <div class="pagination" id="pagination" hidden><button type="button" id="prev" class="button quiet">上一页</button><span id="page-count"></span><button type="button" id="next" class="button quiet">下一页</button></div>
       </section>
@@ -76,7 +157,12 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     <div class="dialog-body">
       <div id="reader-tags" class="tags"></div><h2 id="reader-subject"></h2>
       <div class="reader-info"><div id="reader-meta" class="reader-meta"></div><a class="button quiet" id="reader-original" download hidden>保存原邮件</a></div>
+      <div class="notice-facts" id="reader-facts" hidden></div>
+      <div class="reader-actions" id="reader-actions" hidden></div>
+      <p class="small" id="reader-action-status" role="status" hidden></p>
+      <details id="reader-evidence" class="reader-evidence" hidden><summary>核对时间原文</summary><div id="reader-evidence-text"></div></details>
       <div id="reader-body" class="reader-text"></div>
+      <div id="reader-links" class="reader-link-list" hidden></div>
       <section id="reader-images" class="reader-images" aria-label="邮件图片" hidden></section>
       <p id="reader-attachments" class="small" hidden></p>
       <details class="editor" id="edit-details"><summary>修正自动分类</summary>
@@ -93,11 +179,19 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     <div class="dialog-head"><span>本机导入</span><button class="icon-button" type="button" data-close="import-dialog" aria-label="关闭导入窗口" data-icon="close"></button></div>
     <div class="dialog-body"><h2 id="import-title">添加邮件</h2><p>在企业微信的邮件列表中选中邮件，右键选择「导出邮件」，再把导出的 EML 文件选到这里。也支持 MBOX 和 JSON。</p>
       <label class="drop-zone" id="drop-zone"><span data-icon="upload"></span><strong>选择文件</strong><small>或将文件拖到这里</small><input id="import-files" type="file" accept=".eml,.mbox,.json" multiple aria-label="选择要导入的邮件文件"></label>
+      <div class="import-tools">
+        <button type="button" class="button quiet" id="choose-folder" hidden>选择文件夹</button>
+        <input id="import-folder" type="file" webkitdirectory multiple hidden>
+        <button type="button" class="button quiet" id="backup-archive">下载档案备份</button>
+        <button type="button" class="button quiet" id="restore-archive">恢复档案备份</button>
+        <input id="restore-file" type="file" accept=".json" hidden>
+      </div>
+      <p class="small">备份文件含邮件正文和分类修正，请保存在自己的设备。</p>
       <p id="import-status" class="import-status" role="status"></p>
     </div>
   </dialog>
 
-  <script type="application/json" id="seed">{"demo":true,"messages":[{"senderName":"学术邮箱","senderEmail":"academic@campus.example","subject":"【演示讲座】深度学习在医学影像分割中的应用","body":"这是合成示例。\n报告题目：深度学习在医学影像分割中的应用。\n报告人：示例研究员。\n演示内容涵盖神经网络和角膜 OCT 图像。","date":"2026-02-06T02:00:00Z","messageId":"demo-01@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"学术通知","senderEmail":"academic@campus.example","subject":"【演示讲座】纳米材料表征方法","body":"这是合成示例。\n报告题目：纳米材料表征方法。\n示例报告介绍显微成像与材料结构分析。","date":"2026-02-05T02:00:00Z","messageId":"demo-02@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"学术邮箱","senderEmail":"academic@campus.example","subject":"【会议通知】校内教学研讨会征稿（演示）","body":"这是合成示例。会议通知包含征稿范围和提交摘要的示例要求。","date":"2026-02-04T02:00:00Z","messageId":"demo-03@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"图书馆邮箱","senderEmail":"library@campus.example","subject":"【演示通知】文献数据库检索培训","body":"这是合成示例。培训包含关键词检索、查找全文和导出参考文献。","date":"2026-02-03T02:00:00Z","messageId":"demo-04@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"校团委","senderEmail":"youth@campus.example","subject":"【演示通知】校园志愿服务活动招募","body":"这是合成示例。新生指引志愿服务招募及培训安排。","date":"2026-02-02T02:00:00Z","messageId":"demo-05@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"示例同学","senderEmail":"student@campus.example","subject":"【演示转发】概率论与数学建模公开课","body":"这是合成示例。\n公开课主题：概率论与数学建模。","date":"2026-02-01T02:00:00Z","messageId":"demo-06@campus.example","attachments":[],"folder":"合成示例"}]}</script>
+  <script type="application/json" id="seed">{"demo":true,"messages":[{"senderName":"学术邮箱","senderEmail":"academic@campus.example","subject":"【演示讲座】深度学习在医学影像分割中的应用","body":"这是合成示例。\n报告题目：深度学习在医学影像分割中的应用。\n报告人：示例研究员。\n报名截止：2026年12月8日 18:00\n活动时间：2026年12月10日 19:00\n地点：示例教学楼 A101\n报名入口：https://forms.campus.example/medical-imaging\n演示内容涵盖神经网络和角膜 OCT 图像。","date":"2026-12-04T02:00:00Z","messageId":"demo-01@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"学术通知","senderEmail":"academic@campus.example","subject":"【演示讲座】纳米材料表征方法","body":"这是合成示例。\n报告题目：纳米材料表征方法。\n示例报告介绍显微成像与材料结构分析。\n报名已满。\n活动时间：2026年12月9日 14:00","date":"2026-12-03T02:00:00Z","messageId":"demo-02@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"学术邮箱","senderEmail":"academic@campus.example","subject":"【会议通知】校内教学研讨会征稿（演示）","body":"这是合成示例。会议通知包含征稿范围和提交摘要的示例要求。\n投稿截止：2026年12月6日 17:00","date":"2026-12-02T02:00:00Z","messageId":"demo-03@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"图书馆邮箱","senderEmail":"library@campus.example","subject":"【演示通知】文献数据库检索培训","body":"这是合成示例。培训包含关键词检索、查找全文和导出参考文献。","date":"2026-12-01T02:00:00Z","messageId":"demo-04@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"校团委","senderEmail":"youth@campus.example","subject":"【演示通知】校园志愿服务活动招募","body":"这是合成示例。新生指引志愿服务招募及培训安排。\n报名截止：2026年12月14日\n报名入口：https://forms.campus.example/volunteer","date":"2026-11-30T02:00:00Z","messageId":"demo-05@campus.example","attachments":[],"folder":"合成示例"},{"senderName":"示例同学","senderEmail":"student@campus.example","subject":"【演示转发】概率论与数学建模公开课","body":"这是合成示例。\n公开课主题：概率论与数学建模。","date":"2026-11-29T02:00:00Z","messageId":"demo-06@campus.example","attachments":[],"folder":"合成示例"}]}</script>
   <script>(() => {
   'use strict';
 
@@ -232,12 +326,15 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     });
   }
 
-  function textFromHtml(html) {
+  function visibleHtml(html) {
     // Work on strings so mail markup never creates page nodes or requests its resources.
-    const stripped = html
+    return html
       .replace(/<!--[\s\S]*?(?:-->|$)/g, '')
-      .replace(/<\s*(script|style|head|iframe|object|svg|template)\b(?:"[^"]*"|'[^']*'|[^'">])*?>[\s\S]*?(?:<\s*\/\s*\1\s*>|$)/gi, '')
-      .replace(/[\r\n\t]+/g, ' ')
+      .replace(/<\s*(script|style|head|iframe|object|svg|template)\b(?:"[^"]*"|'[^']*'|[^'">])*?>[\s\S]*?(?:<\s*\/\s*\1\s*>|$)/gi, '');
+  }
+
+  function textFromHtml(html) {
+    const stripped = visibleHtml(html).replace(/[\r\n\t]+/g, ' ')
       .replace(/<(\/)?([a-z][\w:-]*)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi, (_, closing, rawTag, attributes) => {
         const tag = rawTag.toLowerCase();
         if (tag === 'img' && !closing) {
@@ -249,6 +346,56 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
       })
       .replace(/<![^>]*>/g, '');
     return decodeEntities(stripped).replace(/[ \t]+/g, ' ').replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{2,}/g, '\n').trim();
+  }
+
+  function htmlAttribute(attributes, name) {
+    const fields = /([^\s/=<>'"]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+    for (const [, attribute, doubleQuoted, singleQuoted, unquoted] of attributes.matchAll(fields)) {
+      if (attribute.toLowerCase() === name) return decodeEntities(doubleQuoted ?? singleQuoted ?? unquoted ?? '');
+    }
+    return '';
+  }
+
+  const maximumLinks = 24;
+
+  function normalizeLinks(value) {
+    if (!Array.isArray(value)) return [];
+    const links = new Map();
+    for (const link of value) {
+      const candidate = safeString(link?.url);
+      if (candidate.length > 4096 || !/^https?:\/\//i.test(candidate) || /[\u0000-\u001f\u007f]/.test(candidate)) continue;
+      let url;
+      try {
+        url = new URL(candidate);
+      } catch {
+        continue;
+      }
+      if (url.username || url.password || links.has(url.href)) continue;
+      const label = safeString(link.label).replace(/\s+/g, ' ').slice(0, 160) || url.hostname;
+      links.set(url.href, { label, url: url.href });
+      if (links.size === maximumLinks) break;
+    }
+    return [...links.values()];
+  }
+
+  function linksFromHtml(html) {
+    const source = visibleHtml(html);
+    const tags = /<(\/)?([a-z][\w:-]*)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+    const links = [];
+    let anchor;
+    for (const match of source.matchAll(tags)) {
+      const [tag, closing, name, attributes] = match;
+      if (name.toLowerCase() !== 'a') continue;
+      if (closing) {
+        if (anchor?.url) {
+          links.push({ label: textFromHtml(source.slice(anchor.start, match.index)), url: anchor.url });
+        }
+        anchor = undefined;
+      } else {
+        anchor = { url: htmlAttribute(attributes, 'href'), start: match.index + tag.length };
+      }
+    }
+    return normalizeLinks(links);
   }
 
   function readPart(part, depth = 0) {
@@ -265,24 +412,26 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
       const parts = multipartParts(body, boundary).map(partOf);
       const items = parts.map(child => readPart(child, depth + 1));
       const attachments = items.flatMap(item => item.attachments);
+      const links = normalizeLinks(items.flatMap(item => item.links || []));
       if (mime === 'multipart/alternative') {
         const selected = items.findLast(item => item.plain && item.text) || items.findLast(item => item.text);
-        return { text: selected?.text || '', plain: selected?.plain || false, attachments };
+        return { text: selected?.text || '', plain: selected?.plain || false, attachments, links };
       }
       if (mime === 'multipart/related') {
         const start = type.parameters.get('start');
         const index = start ? parts.findIndex(part => part.headers.get('content-id')?.trim() === start) : 0;
         const selected = items[Math.max(0, index)];
-        return { text: selected?.text || '', plain: selected?.plain || false, attachments };
+        return { text: selected?.text || '', plain: selected?.plain || false, attachments, links };
       }
-      return { text: items.map(item => item.text).filter(Boolean).join('\n\n'), plain: items.some(item => item.plain), attachments };
+      return { text: items.map(item => item.text).filter(Boolean).join('\n\n'), plain: items.some(item => item.plain), attachments, links };
     }
 
     if (mime === 'text/plain' || mime === 'text/html') {
       const encoding = (headers.get('content-transfer-encoding') || '').trim().toLowerCase();
       const charset = type.parameters.get('charset');
       const decoded = decode(decodeTransfer(body, encoding), charset);
-      return { text: mime === 'text/plain' ? decoded.trim() : textFromHtml(decoded), plain: mime === 'text/plain', attachments: [] };
+      if (mime === 'text/plain') return { text: decoded.trim(), plain: true, attachments: [] };
+      return { text: textFromHtml(decoded), plain: false, attachments: [], links: linksFromHtml(decoded) };
     }
     return { text: '', plain: false, attachments: [] };
   }
@@ -319,12 +468,13 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     return String(value ?? '').trim().replace(/^<\s*|\s*>$/g, '');
   }
 
-  function parseBinary(binary, folder = '') {
+  function parseBinary(binary, folder = '', includePosters = false) {
     const part = partOf(binary.replace(/^\xEF\xBB\xBF/, '').replace(/\r\n?/g, '\n'));
     if (!part.headers.size || !['subject', 'from', 'sender', 'date', 'message-id', 'content-type'].some(name => part.headers.has(name))) {
       throw new Error('缺少可识别的邮件头');
     }
     const content = readPart(part);
+    const posters = includePosters ? embeddedPosters(binary) : [];
     return {
       ...senderFrom(decodeHeader(part.headers.get('from') || part.headers.get('sender'))),
       subject: decodeHeader(part.headers.get('subject')),
@@ -333,6 +483,8 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
       messageId: cleanId(decodeHeader(part.headers.get('message-id'))),
       attachments: [...new Set(content.attachments)],
       folder: folder || '',
+      ...(content.links?.length ? { links: content.links } : {}),
+      ...(posters.length ? { posters } : {}),
     };
   }
 
@@ -340,7 +492,7 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     return parseBinary(binaryInput(source), folder);
   }
 
-  function readMailMedia(source, imageTypes) {
+  function readMailMediaBinary(binary, imageTypes) {
     const parts = [];
     const html = [];
 
@@ -374,18 +526,158 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
       });
     }
 
-    const binary = binaryInput(source).replace(/^\xEF\xBB\xBF/, '');
-    visit(partOf(binary), 0);
+    visit(partOf(binary.replace(/^\xEF\xBB\xBF/, '')), 0);
     return { parts, html };
   }
 
+  function readMailMedia(source, imageTypes) {
+    return readMailMediaBinary(binaryInput(source), imageTypes);
+  }
+
+  const imageTypes = new Map([
+    ['image/jpeg', 'jpg'], ['image/jpg', 'jpg'], ['image/pjpeg', 'jpg'],
+    ['image/png', 'png'], ['image/gif', 'gif'], ['image/webp', 'webp'],
+  ]);
+  const jpegFrames = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
+  const maximumPosterBytes = 2 * 1024 * 1024;
+  const maximumTotalPosterBytes = 4 * 1024 * 1024;
+  const maximumPosterCount = 4;
+
+  function jpegSize(bytes, data) {
+    if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || data.getUint16(bytes.length - 2) !== 0xffd9) return null;
+    let offset = 2;
+    while (offset + 5 < bytes.length && bytes[offset] === 0xff) {
+      while (bytes[offset] === 0xff) offset++;
+      const marker = bytes[offset++];
+      if (marker === 0xd9 || marker === 0xda || offset + 7 > bytes.length) break;
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+      const length = data.getUint16(offset);
+      if (length < 2 || offset + length > bytes.length) break;
+      if (jpegFrames.has(marker) && length >= 8) return [data.getUint16(offset + 5), data.getUint16(offset + 3)];
+      offset += length;
+    }
+    return null;
+  }
+
+  function webpSize(bytes, data) {
+    if (data.getUint32(0) !== 0x52494646 || data.getUint32(4, true) + 8 !== bytes.length ||
+        data.getUint32(8) !== 0x57454250) return null;
+    const chunk = toBinary(bytes.subarray(12, 16));
+    const chunkLength = data.getUint32(16, true);
+    if (chunkLength > bytes.length - 20) return null;
+    if (chunk === 'VP8X' && chunkLength >= 10) {
+      return [(data.getUint32(24, true) & 0xffffff) + 1,
+        (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16)) + 1];
+    }
+    if (chunk === 'VP8L' && chunkLength >= 5 && bytes[20] === 0x2f) {
+      const size = data.getUint32(21, true);
+      return [(size & 0x3fff) + 1, ((size >>> 14) & 0x3fff) + 1];
+    }
+    if (chunk === 'VP8 ' && chunkLength >= 10 && bytes[23] === 0x9d && bytes[24] === 0x01 && bytes[25] === 0x2a) {
+      return [data.getUint16(26, true) & 0x3fff, data.getUint16(28, true) & 0x3fff];
+    }
+    return null;
+  }
+
+  function rasterSize(bytes, mime) {
+    if (bytes.length < 30) return null;
+    const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    switch (imageTypes.get(mime)) {
+      case 'jpg':
+        return jpegSize(bytes, data);
+      case 'png':
+        if (bytes.length < 45 || data.getUint32(0) !== 0x89504e47 || data.getUint32(4) !== 0x0d0a1a0a ||
+            data.getUint32(8) !== 13 || data.getUint32(12) !== 0x49484452 ||
+            data.getUint32(bytes.length - 8) !== 0x49454e44) return null;
+        return [data.getUint32(16), data.getUint32(20)];
+      case 'gif':
+        if (!/^GIF8[79]a$/.test(toBinary(bytes.subarray(0, 6))) || bytes.at(-1) !== 0x3b) return null;
+        return [data.getUint16(6, true), data.getUint16(8, true)];
+      case 'webp':
+        return webpSize(bytes, data);
+      default:
+        return null;
+    }
+  }
+
+  function posterName(name) {
+    return (safeString(name).split(/[\\/]/).at(-1) || '')
+      .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '')
+      .trim().slice(0, 120);
+  }
+
+  function collectPosters(candidates, read) {
+    const posters = [];
+    const seen = new Set();
+    let total = 0;
+    for (const candidate of candidates) {
+      const limit = Math.min(maximumPosterBytes, maximumTotalPosterBytes - total);
+      const source = read(candidate, limit);
+      if (!source || source.bytes.length > limit) continue;
+      const { bytes, mime, name } = source;
+      const size = rasterSize(bytes, mime);
+      if (!size) continue;
+      const [width, height] = size;
+      const area = width * height;
+      if (width < 240 || height < 240 || area < 90000 || width > 8000 || height > 8000 || area > 25000000) continue;
+      const base64 = btoa(toBinary(bytes));
+      if (seen.has(base64)) continue;
+      seen.add(base64);
+      const canonicalMime = imageTypes.get(mime) === 'jpg' ? 'image/jpeg' : mime;
+      posters.push({ name: posterName(name) || '邮件图片 ' + (posters.length + 1), mime: canonicalMime, base64 });
+      total += bytes.length;
+      if (posters.length === maximumPosterCount || maximumTotalPosterBytes - total < 30) break;
+    }
+    return posters;
+  }
+
+  function normalizePosters(value) {
+    if (!Array.isArray(value)) return [];
+    return collectPosters(value, (item, limit) => {
+      const mime = safeString(item?.mime).toLowerCase();
+      const base64 = item?.base64;
+      if (!imageTypes.has(mime) || typeof base64 !== 'string' || base64.length > 4 * Math.ceil(limit / 3) ||
+          !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) return null;
+      return { bytes: decodeTransfer(base64, 'base64'), mime, name: item.name };
+    });
+  }
+
+  function normalizeReference(value) {
+    const reference = value.trim().replace(/^<|>$/g, '');
+    try {
+      return decodeURIComponent(reference).toLowerCase().replace(/^cid:/, '');
+    } catch {
+      return reference.toLowerCase().replace(/^cid:/, '');
+    }
+  }
+
+  function embeddedPosters(binary) {
+    const { parts, html } = readMailMediaBinary(binary, imageTypes);
+    if (!parts.length) return [];
+    const references = new Map();
+    const tags = /<img\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+    for (const document of html) {
+      for (const [, attributes] of visibleHtml(document).matchAll(tags)) {
+        const reference = normalizeReference(htmlAttribute(attributes, 'src'));
+        if (reference && !references.has(reference)) references.set(reference, references.size);
+      }
+    }
+    const candidates = parts.map(part => ({
+      part,
+      position: references.get(normalizeReference(part.id)) ?? references.get(normalizeReference(part.location)) ?? Infinity,
+    })).filter(({ part, position }) => Number.isFinite(position) ||
+      (part.disposition !== 'attachment' && (part.id || part.disposition === 'inline')),
+    ).sort((left, right) => left.position - right.position);
+    return collectPosters(candidates, ({ part }, limit) => ({ bytes: part.loadBytes(limit), mime: part.type, name: part.name }));
+  }
+
   function mboxEntries(source) {
-    const binary = binaryInput(source).replace(/^\xEF\xBB\xBF/, '').replace(/\r\n?/g, '\n');
-    const envelope = /^From \S+\s+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{2}:\d{2}(?::\d{2})?\s+[^\n]*\b\d{4}\b[^\n]*$/gm;
+    const binary = binaryInput(source).replace(/^\xEF\xBB\xBF/, '');
+    const envelope = /^From \S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+\d{1,2}[ \t]+\d{2}:\d{2}(?::\d{2})?[ \t]+[^\r\n]*\b\d{4}\b[^\r\n]*(?:\r\n|\r|\n|$)/gm;
     const matches = [...binary.matchAll(envelope)];
     if (!matches.length) return binary.trim() ? [binary] : [];
     return matches.map((match, index) => {
-      const start = match.index + match[0].length + 1;
+      const start = match.index + match[0].length;
       const end = matches[index + 1]?.index ?? binary.length;
       return binary.slice(start, end).replace(/^>(?=>*From )/gm, '');
     });
@@ -393,7 +685,7 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
 
   const safeString = value => typeof value === 'string' ? value.trim() : '';
 
-  function rowFromJson(entry) {
+  function normalizeJson(entry) {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('需要一条邮件对象');
     const rawSender = entry.from ?? entry.sender ?? entry['发件人'];
     const sender = typeof rawSender === 'object' && rawSender ? {
@@ -415,6 +707,10 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     const attachments = Array.isArray(rawAttachments) ? rawAttachments : [rawAttachments];
     row.attachments = [...new Set(attachments.map(item => safeString(item?.name ?? item?.filename ?? item)).filter(Boolean))];
     if (!row.subject && !row.body && !row.senderName && !row.senderEmail && !row.messageId) throw new Error('邮件缺少主题、正文或发件人');
+    const links = normalizeLinks([...normalizeLinks(entry.links), ...(html ? linksFromHtml(html) : [])]);
+    const posters = normalizePosters(entry.posters);
+    if (links.length) row.links = links;
+    if (posters.length) row.posters = posters;
     return row;
   }
 
@@ -430,18 +726,18 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
         switch (ext) {
           case 'eml':
             entries = [await file.arrayBuffer()];
-            read = parseEml;
+            read = entry => parseBinary(binaryInput(entry), '', true);
             break;
           case 'mbox':
             entries = mboxEntries(await file.arrayBuffer());
             if (!entries.length) throw new Error('文件里没有可读邮件');
-            read = entry => parseBinary(entry, folder);
+            read = entry => parseBinary(entry, folder, true);
             break;
           case 'json': {
             const parsed = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
             entries = Array.isArray(parsed) ? parsed : (Object.hasOwn(parsed ?? {}, 'messages') ? parsed.messages : [parsed]);
             if (!Array.isArray(entries)) throw new Error('messages 需要是邮件数组');
-            read = rowFromJson;
+            read = normalizeJson;
             break;
           }
           default:
@@ -482,9 +778,9 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     return `mail:${fingerprint(JSON.stringify([sender, isoDate(row.date), safeString(row.subject), body, row.attachments || []]))}`;
   }
 
-  globalThis.CampusImport = { parseEml, parseFiles, identity };
+  globalThis.CampusImport = { parseEml, parseFiles, identity, normalizeJson, normalizeLinks, normalizePosters };
   if (typeof module === 'object' && module.exports) {
-    module.exports = { ...globalThis.CampusImport, readMailMedia };
+    module.exports = { ...globalThis.CampusImport, readMailMedia, rasterSize, imageTypes };
   }
 })();
 </script>
@@ -565,8 +861,26 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     ['综合素养', /信息素养|学术规范|文献检索|论文写作|学术写作|职业规划|通识|生涯发展|时间管理|公共演讲|留学经验/iu],
   ];
 
+  const activityTerms = '活动|竞赛|大赛|比赛|挑战赛|讲座|培训|工作坊|读书会|交流会|志愿者|夏令营|文化节|公开课';
+  const activityTitle = new RegExp(activityTerms, 'iu');
+  const registrationPrompt = /(?:扫码|点击|立即|在线|开放|开始)报名|报名(?:方式|时间|截止|入口|链接|通道|表单)|\bregister (?:now|online)\b/iu;
+  const activityRegistration = new RegExp(
+    `(?:${activityTerms})[^\\n。；;!?！？]{0,18}(?:报名|预约参加)|报名(?:参加|参与)?[^\\n。；;!?！？]{0,12}(?:${activityTerms})|\\bevent registration\\b`,
+    'iu',
+  );
+  const registrationTopic = '活动报名';
+  const topicPatterns = [
+    ['竞赛', /竞赛|大赛|比赛|挑战赛|锦标赛|选拔赛|联赛|\b(?:competitions?|hackathons?)\b/iu],
+    ['选课', /选课|退课|补选课程|改选课程|退补选|补退选|课程增选|\bcourse (?:selection|enrollment)\b/iu],
+    ['考试', /考试|补考|缓考|考务|考场|四(?:、|与|和)?六级|\b(?:exams?|examinations?)\b/iu],
+    ['奖助', /奖助|奖学金|助学金|助学贷款|学生资助|困难补助|勤工助学|\bscholarships?\b/iu],
+    [registrationTopic, activityRegistration],
+    ['科研与实践', /科研(?:项目|实习|实践|招募|训练|机会|申报)|课题(?:申报|征集|招募|项目)|课题组招新|项目(?:申报|立项)|本科生(?:科研|创新训练)|实验室招(?:募|新)|科研助理|社会实践|专业实践|暑期实践|实习(?:招募|申请)|攀登计划|大创项目|创新创业训练|三下乡|research (?:internship|opportunit(?:y|ies))/iu],
+  ];
+
   const groups = Object.freeze(Object.keys(contentRules));
   const subjects = Object.freeze([...disciplinePatterns.map(([name]) => name), unknownDiscipline]);
+  const topics = Object.freeze(topicPatterns.map(([name]) => name));
 
   const lectureTerms = /讲座|公开课|报告会|学术沙龙|(?:学术|邀请|特邀|专题|专场|系列|前沿|学科|名家|专家)报告|主旨报告|学术研讨会|学术分享会|技术分享会|\b(?:seminar|webinar|lecture|research talk|academic talk|colloquium)\b/iu;
   const followUp = /取消|改期|延期|更期|时间调整|地点调整|地点变更|时间更新|变更通知|\b(?:cancelled|canceled|postponed|rescheduled)\b/iu;
@@ -652,17 +966,249 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     const classificationBody = isForwarded && mainBody.trim().length < 80 ? body : mainBody;
     const type = getType(group, title, classificationBody);
     const disciplines = type === lecture ? classifyDisciplines(title, classificationBody) : [];
+    const topicBody = classificationBody.slice(0, 5000);
+    const topicText = `${title}\n${topicBody}`;
+    const hasRegistrationDetails = activityTitle.test(title) && registrationPrompt.test(topicBody);
     return {
       senderKey: key,
       senderGroup: group,
       type,
       disciplines,
+      topics: topicPatterns.filter(([name, pattern]) => pattern.test(topicText)
+        || (name === registrationTopic && hasRegistrationDetails)).map(([name]) => name),
       needsReview: group === unknownGroup || disciplines.includes(unknownDiscipline),
     };
   }
 
-  const api = Object.freeze({ classify, groups, subjects, typesFor });
+  const api = Object.freeze({ classify, groups, subjects, topics, typesFor });
   globalThis.CampusClassify = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})();
+</script>
+  <script>(function () {
+  'use strict';
+
+  const day = 24 * 60 * 60 * 1000;
+  const shanghaiDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const quoted = /^\s*(?:[-—]{2,}\s*(?:原始邮件|转发邮件|Original Message|Forwarded message)\s*[-—]{2,}|在.{0,100}写道\s*[:：])/imu;
+  const locationLabel = /(?:^|[,，])\s*(?:活动地点|举办地点|报告地点|讲座地点|会议地点|地点|会场|地址)\s*:\s*([^,，]{1,100})/u;
+  const locationUnknown = /^(?:待定|另行通知|详见|见附件|请见|以.{0,16}为准)/u;
+  const deadlineLabel = /(?:报名|注册|登记|申请|申报|投稿|征稿|提交|填报|缴费|确认|截止|补交|缴交|递交|签署|打卡|投票|反馈|预约|选课|退课|报名及缴费)*(?:截止(?:日期|时间)?|最迟|最后期限|截至|截止至)/u;
+  const eventLabel = /(?:活动|讲座|报告|举办|会议|考试|课程|上课|比赛|面试|宣讲|入场|签到|开幕|直播|研讨会|论坛|开始|举行)(?:时间|日期)|(?:活动|讲座|报告会?|会议|比赛|课程|考试|宣讲会|研讨会|论坛)(?:将|改期)?(?:改为|延期至|调整[为至])/u;
+  const registrationStartLabel = /(?:报名|注册|登记|预约)(?:将)?(?:开始|开放|开启)(?:时间|日期)?/u;
+  const fieldLabels = new RegExp(
+    `(?<registrationStart>${registrationStartLabel.source})|(?<event>${eventLabel.source})|(?<deadline>${deadlineLabel.source})`,
+    'gu'
+  );
+  const registrationDeadline = /(?:报名|注册|登记|预约)\s*(?:截止|截至|最后期限|最迟)|(?:之前|以前|前)\s*(?:完成|在线|进行|及时|扫码|提交|网上|确认){0,3}\s*(?:报名|注册|登记|预约)/u;
+  const newDate = /(?:改为|改至|更改为|变更为|调整为|调整至|延期至|推迟至|延至|更新为|提前至|现定于)\s*[:：]?\s*$/u;
+  const oldDate = /(?:原定|原计划|原为|原活动日期|原时间|原报名截止)\s*[:：为在于]?\s*$/u;
+  const dateSource = String.raw`(?<![\d\/-])(?<date>(?:\d{4}年\s*)?\d{1,2}月\s*\d{1,2}(?:日|(?![\d日]))|(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}/\d{1,2})(?![\d\/-]))`;
+  const weekdaySource = String.raw`(?:\s*\(\s*(?:周|星期)[一二三四五六日天]\s*\))?`;
+  const clockSource = String.raw`(?:(?:T|\s)*(?<period>凌晨|早上|上午|中午|下午|晚上|晚间|晚)?\s*(?<hour>\d{1,2})(?::(?<minute>\d{2})(?::(?<second>\d{2}))?|[点时](?:(?<chMinute>\d{1,2})分?|(?<half>半))?)(?!\d)(?:\s*(?<zone>[zZ]|[+-]\d{2}:?\d{2}))?)?`;
+  const dateToken = new RegExp(dateSource + weekdaySource + clockSource, 'gu');
+  const unparsedTime = /^(?:T\d|\s*(?:(?:凌晨|早上|上午|中午|下午|晚上|晚间|晚)\s*)?\d{1,2}\s*[:点时])/u;
+  const closedStatuses = new Set(['cancelled', 'full', 'closed']);
+  const statusRules = [
+    ['cancelled', /(?:活动|讲座|报告会?|会议|比赛|考试|课程|宣讲会|研讨会|论坛)(?:已|将|临时|确定|因故)?取消(?!报名|预约|资格|限制|费用)|取消(?:原定|通知|举办|举行)|不再(?:举办|举行)|^[【[]\s*取消\s*[】\]]/u],
+    ['full', /(?:报名|名额|席位|人数)(?:人数|名额)?(?:已经|已)满(?:额|员)?|(?:报名|名额|席位)(?:已)?满(?:额|员)|名额报满/u],
+    ['closed', /(?:报名|注册|登记|征稿|申报|投稿)(?:入口)?(?:已经|已)(?:截止|关闭|结束)|(?:关闭|结束)报名|报名停止/u],
+    ['rescheduled', /(?:讲座|活动|报告|会议|考试|课程|时间|地点|报名截止).{0,8}(?:改期|延期|推迟|调整为|变更为|改为|延至)|(?:改期|延期|推迟|更期|时间调整|地点变更|时间变更)(?:公告|通知)|^[【[]\s*(?:改期|延期)\s*[】\]]/u],
+    ['open', /(?:现已|已经|已|正式)(?:开放|开始|开启|恢复)报名|报名(?:现已|已经|已|正在)(?:开放|开始|开启)|(?:欢迎|现可)报名|报名进行中/u],
+  ];
+
+  const string = value => typeof value === 'string' ? value : '';
+  const pad = value => String(value).padStart(2, '0');
+
+  function validDate(year, month, date) {
+    if (year < 1000 || year > 9999 || month < 1 || month > 12 || date < 1 || date > 31) return false;
+    return new Date(Date.UTC(year, month - 1, date)).getUTCDate() === date;
+  }
+
+  function inferYear(month, date, sentAt) {
+    if (!Number.isFinite(sentAt)) return null;
+    const parts = Object.fromEntries(shanghaiDate.formatToParts(sentAt).map(({ type, value }) => [type, Number(value)]));
+    const reference = Date.UTC(parts.year, parts.month - 1, parts.day);
+    // A nearby past deadline can be an update. A distant month/day needs an explicit year.
+    return [parts.year, parts.year + 1, parts.year - 1].find(year => {
+      if (!validDate(year, month, date)) return false;
+      const distance = (Date.UTC(year, month - 1, date) - reference) / day;
+      return distance >= -31 && distance <= 183;
+    }) ?? null;
+  }
+
+  function parsedDate(token, suffix, sentAt) {
+    const values = token.date.match(/\d+/g).map(Number);
+    const [month, date] = values.slice(-2);
+    const year = values.length === 3 ? values[0] : inferYear(month, date, sentAt);
+    if (!validDate(year, month, date)) return null;
+    const civilDate = `${year}-${pad(month)}-${pad(date)}`;
+    if (!token.hour) return unparsedTime.test(suffix) ? null : { iso: civilDate, dateOnly: true };
+
+    let hour = Number(token.hour);
+    const minute = token.half ? 30 : Number(token.minute ?? token.chMinute ?? 0);
+    const second = Number(token.second ?? 0);
+    if (minute > 59 || second > 59 || hour > 24 || (hour === 24 && (minute || second))) return null;
+    if (token.period) {
+      if (hour > 12 || hour < 1) return null;
+      if (/^(?:下午|晚上|晚间|晚)$/u.test(token.period) || (token.period === '中午' && hour < 6)) hour = hour % 12 + 12;
+      else if (token.period !== '中午') hour %= 12;
+    }
+    const zone = token.zone?.toUpperCase().replace(/^([+-]\d{2})(\d{2})$/, '$1:$2') || '+08:00';
+    if (zone !== 'Z' && !/^[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00)$/.test(zone)) return null;
+    if (hour === 24) {
+      const nextDay = new Date(Date.UTC(year, month - 1, date + 1)).toISOString().slice(0, 10);
+      return { iso: `${nextDay}T00:00:00${zone}`, dateOnly: false };
+    }
+    return { iso: `${civilDate}T${pad(hour)}:${pad(minute)}:${pad(second)}${zone}`, dateOnly: false };
+  }
+
+  function hasNoticeLabel(prefix, lowerBound) {
+    const lastLabel = [...prefix.slice(lowerBound).matchAll(fieldLabels)].at(-1);
+    return lastLabel ? Object.keys(lastLabel.groups).find(field => lastLabel.groups[field]) : '';
+  }
+
+  function datesIn(clause, original, sentAt, candidates) {
+    const dates = [...clause.matchAll(dateToken)];
+    let previousKind = '';
+    for (let index = 0; index < dates.length; index++) {
+      const match = dates[index];
+      const begin = match.index;
+      const end = begin + match[0].length;
+      const lowerBound = index ? dates[index - 1].index + dates[index - 1][0].length : 0;
+      const prefix = clause.slice(0, begin);
+      const between = prefix.slice(lowerBound).slice(-85);
+      const suffix = clause.slice(end, dates[index + 1]?.index ?? clause.length);
+      const updated = newDate.test(between);
+      const dateIsOld = oldDate.test(between) || /(?:^|[,，])\s*原计划[^,，]{0,20}(?:时间|日期)\s*:\s*$/u.test(between);
+      let kind = hasNoticeLabel(prefix, Math.max(lowerBound, begin - 85));
+      if (!kind && /^\s*(?:之前|以前|前)\s*(?:完成|在线|进行|及时|登录|扫码|通过|提交|报名|登记|注册|退课|选课|填报|交|反馈|截止|$)/u.test(suffix)) kind = 'deadline';
+      if (!kind && /(?:将于|拟于|定于)\s*(?:北京时间)?\s*$/u.test(between) && /^.{0,24}(?:举行|举办|召开|开课|开讲|开幕)/u.test(suffix)) kind = 'event';
+      if (!kind && /^(?:\s*[,，、与和或至到\-–—]+\s*)$/u.test(between)) kind = previousKind;
+      if (!kind && updated) kind = previousKind;
+      previousKind = kind;
+      if (!kind || dateIsOld) continue;
+      const date = parsedDate(match.groups, suffix, sentAt);
+      if (!date) continue;
+      const evidence = original.slice(Math.max(0, begin - 85), Math.min(original.length, end + 80)).trim();
+      candidates[kind].push({ ...date, evidence, updated });
+    }
+  }
+
+  function mostSpecific(candidates) {
+    const revised = candidates.filter(date => date.updated);
+    const choices = revised.length ? revised : candidates;
+    if (!choices.length || choices.some(date => date.iso !== choices[0].iso)) return null;
+    const { iso, dateOnly, evidence } = choices[0];
+    return { iso, dateOnly, evidence };
+  }
+
+  function currentBody(body) {
+    return string(body).split(quoted, 1)[0];
+  }
+
+  function analyze(row = {}) {
+    const subject = string(row.subject).trim();
+    const mainBody = currentBody(row.body);
+    const sentAt = Date.parse(row.date);
+    const candidates = { deadline: [], event: [], registrationStart: [] };
+    const foundStatuses = new Set();
+    let location = '';
+    for (const original of `${subject}\n${mainBody}`.split(/[\r\n。；;！？!?]+/u)) {
+      const clause = original.normalize('NFKC').trim();
+      datesIn(clause, original.trim(), sentAt, candidates);
+      if (!/如(?:果|遇|因)|若|一旦|视情况|可能/u.test(clause)) {
+        for (const [status, pattern] of statusRules) if (pattern.test(clause)) foundStatuses.add(status);
+      }
+      const locationMatch = clause.match(locationLabel)?.[1].trim();
+      if (!location && locationMatch && !locationUnknown.test(locationMatch)) location = locationMatch;
+    }
+    return {
+      deadline: mostSpecific(candidates.deadline),
+      event: mostSpecific(candidates.event),
+      registrationStart: mostSpecific(candidates.registrationStart),
+      status: statusRules.find(([status]) => foundStatuses.has(status))?.[0] || '',
+      location,
+    };
+  }
+
+  function dateTime(date, closeOfDay = false) {
+    const iso = string(date?.iso);
+    const pattern = date?.dateOnly ? /^(\d{4})-(\d{2})-(\d{2})$/ : /^(\d{4})-(\d{2})-(\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/;
+    const dateMatch = iso.match(pattern);
+    if (!dateMatch || !validDate(...dateMatch.slice(1).map(Number))) return NaN;
+    return Date.parse(date.dateOnly ? `${iso}T00:00:00+08:00` : iso) + (date.dateOnly && closeOfDay ? day : 0);
+  }
+
+  function isDueSoon(notice, now = new Date()) {
+    if (closedStatuses.has(notice?.status)) return false;
+    const remaining = dateTime(notice?.deadline, true) - now.getTime();
+    return remaining > 0 && remaining <= 7 * day;
+  }
+
+  function isOpen(notice, now = new Date()) {
+    if (isRegistrationUnavailable(notice, now)) return false;
+    return notice?.status === 'open' || Number.isFinite(dateTime(notice?.registrationStart))
+      || registrationDeadline.test(string(notice?.deadline?.evidence).normalize('NFKC'));
+  }
+
+  function isRegistrationUnavailable(notice, now = new Date()) {
+    const time = now.getTime();
+    return closedStatuses.has(notice?.status)
+      || dateTime(notice?.registrationStart) > time
+      || dateTime(notice?.deadline, true) <= time
+      || dateTime(notice?.event, true) <= time;
+  }
+
+  function calendarText(value) {
+    return string(value).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/gu, '')
+      .replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\n').replace(/[;,]/g, '\\$&');
+  }
+
+  function foldLine(value) {
+    const encoder = new TextEncoder();
+    let length = 0;
+    let output = '';
+    for (const character of value) {
+      const bytes = encoder.encode(character).length;
+      if (length + bytes > 75) {
+        output += '\r\n ';
+        length = 1;
+      }
+      output += character;
+      length += bytes;
+    }
+    return output;
+  }
+
+  function formatUtc(time) {
+    return new Date(time).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  }
+
+  function calendarFile(row, notice, field, now = new Date()) {
+    if (field !== 'deadline' && field !== 'event') return '';
+    if (notice?.status === 'cancelled' || (field === 'deadline' && closedStatuses.has(notice?.status))) return '';
+    const date = notice?.[field];
+    const time = dateTime(date);
+    if (!Number.isFinite(time) || !Number.isFinite(now.getTime())) return '';
+    const subject = string(row?.subject).trim() || '校园通知';
+    const summary = `${field === 'deadline' ? '截止 · ' : ''}${subject}`;
+    const key = [row?.messageId, subject, row?.date, field].filter(Boolean).join('\n');
+    let hash = 2166136261;
+    for (const character of key) hash = Math.imul(hash ^ character.codePointAt(0), 16777619);
+    const uid = `${(hash >>> 0).toString(36)}-${field}@suat-campus-notices`;
+    const start = date.dateOnly ? `DTSTART;VALUE=DATE:${date.iso.replace(/-/g, '')}` : `DTSTART:${formatUtc(time)}`;
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SUAT//Campus Mail Notices//ZH', 'BEGIN:VEVENT',
+      `UID:${uid}`, `DTSTAMP:${formatUtc(now.getTime())}`, start, `SUMMARY:${calendarText(summary)}`];
+    if (field === 'event' && notice.location) lines.push(`LOCATION:${calendarText(notice.location)}`);
+    if (date.evidence) lines.push(`DESCRIPTION:${calendarText(date.evidence)}`);
+    if (!date.dateOnly) lines.push('BEGIN:VALARM', `TRIGGER:${field === 'deadline' ? '-PT30M' : '-PT10M'}`, 'ACTION:DISPLAY', `DESCRIPTION:${calendarText(summary)}`, 'END:VALARM');
+    lines.push('END:VEVENT', 'END:VCALENDAR', '');
+    return lines.map(foldLine).join('\r\n');
+  }
+
+  const api = Object.freeze({ analyze, currentBody, isDueSoon, isOpen, isRegistrationUnavailable, calendarFile });
+  globalThis.CampusNotices = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
 </script>
@@ -670,15 +1216,19 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const { classify, groups, subjects, typesFor } = CampusClassify;
-  const { parseFiles, identity } = CampusImport;
+  const { classify, groups, subjects, topics, typesFor } = CampusClassify;
+  const { parseFiles, identity, normalizeJson, normalizeLinks, normalizePosters } = CampusImport;
+  const { analyze, currentBody, isDueSoon, isOpen, isRegistrationUnavailable, calendarFile } = CampusNotices;
   const seed = JSON.parse($('seed').textContent);
   const localPage = location.protocol === 'file:' || ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
   const initialMessages = localPage ? (seed.demo ? [] : seed.messages) : (seed.demo ? seed.messages : []);
   const initialSize = initialMessages.length;
   const pageSize = 24;
   const reviewGroup = '其他与待确认';
-  const state = { group: '', sender: '', type: '', discipline: '', mode: 'all', query: '', sort: 'new', page: 1, active: null };
+  const state = { group: '', sender: '', type: '', discipline: '', topic: '', when: '', mode: 'all', query: '', sort: 'new', page: 1, active: null };
+  const statusLabels = { cancelled: '已取消', rescheduled: '已改期', full: '名额已满', closed: '已截止', open: '报名中' };
+  const demoNow = new Date('2026-12-05T09:00:00+08:00');
+  const browseTime = () => localPage ? new Date() : demoNow;
   const icons = {
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
     inbox: '<path d="M4 4h16l2 10v5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-5l2-10z"/><path d="M2 14h6l2 3h4l2-3h6"/>',
@@ -706,9 +1256,13 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
 
   let db;
   let storageWarning = '';
+  let lastImport = '';
+  let archiveBusy = false;
   let rows = new Map(initialMessages.map(row => [identity(row), row]));
   let senderRules = Object.create(null);
   let catalog = [];
+
+  $('advanced-filters').open = !matchMedia('(max-width: 690px)').matches;
 
   function make(tag, className, content) {
     const element = document.createElement(tag);
@@ -745,14 +1299,34 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
 
   function getDatabase() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open('campus-mail-archive-v1', 1);
-      request.onupgradeneeded = () => {
-        request.result.createObjectStore('messages');
-        request.result.createObjectStore('senders');
+      let blocked = false;
+      const request = indexedDB.open('campus-mail-archive-v1', 2);
+      request.onupgradeneeded = event => {
+        if (event.oldVersion < 1) {
+          request.result.createObjectStore('messages');
+          request.result.createObjectStore('senders');
+        }
+        request.result.createObjectStore('settings');
       };
-      request.onsuccess = () => resolve(request.result);
+      request.onsuccess = () => {
+        const connection = request.result;
+        if (blocked) {
+          connection.close();
+          return;
+        }
+        connection.onversionchange = () => {
+          connection.close();
+          db = null;
+          storageWarning = '本机档案已更新，请刷新页面再保存。';
+          showFilters();
+        };
+        resolve(connection);
+      };
       request.onerror = () => reject(request.error);
-      request.onblocked = () => reject(new Error('档案已被另一窗口锁定'));
+      request.onblocked = () => {
+        blocked = true;
+        reject(new Error('档案已被另一窗口锁定'));
+      };
     });
   }
 
@@ -765,26 +1339,60 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     });
   }
 
-  function save(records, rule, insertOnly = false) {
+  function save(records, rule) {
     if (!db) return Promise.resolve(false);
     return new Promise((resolve, reject) => {
       const tx = db.transaction(['messages', 'senders'], 'readwrite');
       const store = tx.objectStore('messages');
-      const committed = [];
-      for (const [key, row] of records) {
-        if (!insertOnly) {
-          store.put(row, key);
-          continue;
-        }
-        const lookup = store.getKey(key);
+      for (const [key, row] of records) store.put(row, key);
+      if (rule) tx.objectStore('senders').put(rule, rule.key);
+      tx.oncomplete = () => resolve(true);
+      tx.onabort = () => reject(tx.error || new Error('本地保存未完成'));
+    });
+  }
+
+  function saveBatch(records, rules, importedAt) {
+    const items = [];
+    const appliedRules = [];
+    let recordedImport = importedAt;
+    if (!db) {
+      for (const [key, incoming] of records) {
+        const old = rows.get(key);
+        const row = combineMail(old, incoming);
+        items.push({key, row, added: !old, changed: row !== old});
+      }
+      for (const rule of rules) if (!Object.hasOwn(senderRules, rule.key)) appliedRules.push(rule);
+      return Promise.resolve({items, appliedRules, recordedImport, persisted: false});
+    }
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['messages', 'senders', 'settings'], 'readwrite');
+      const mailbox = tx.objectStore('messages');
+      const senders = tx.objectStore('senders');
+      for (const [key, incoming] of records) {
+        const lookup = mailbox.get(key);
         lookup.onsuccess = () => {
-          if (lookup.result !== undefined) return;
-          store.add(row,key);
-          committed.push([key,row]);
+          const old = lookup.result || rows.get(key);
+          const row = combineMail(old, incoming);
+          if (row !== old) mailbox.put(row, key);
+          items.push({key, row, added: !old, changed: row !== old});
         };
       }
-      if (rule) tx.objectStore('senders').put(rule, rule.key);
-      tx.oncomplete = () => resolve(insertOnly ? committed : true);
+      for (const rule of rules) {
+        const lookup = senders.get(rule.key);
+        lookup.onsuccess = () => {
+          if (!lookup.result) senders.put(rule, rule.key);
+          appliedRules.push(lookup.result || rule);
+        };
+      }
+      if (importedAt) {
+        const settings = tx.objectStore('settings');
+        const lookup = settings.get('lastImport');
+        lookup.onsuccess = () => {
+          recordedImport = [lookup.result, importedAt].filter(Boolean).sort().at(-1);
+          settings.put(recordedImport, 'lastImport');
+        };
+      }
+      tx.oncomplete = () => resolve({items, appliedRules, recordedImport, persisted: true});
       tx.onabort = () => reject(tx.error || new Error('本地保存未完成'));
     });
   }
@@ -816,7 +1424,11 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
       }
       result.needsReview = result.senderGroup === reviewGroup || result.disciplines.includes('待确认');
       const datetime = Date.parse(row.date);
-      return { ...row, ...result, key, datetime, searchIndex: searchText([row.subject,row.senderName,row.senderEmail,row.body,row.folder,result.type,result.senderGroup,...result.disciplines,...(row.attachments || [])].join(' ')) };
+      const notice = analyze(row);
+      return { ...row, ...result, key, datetime, notice, searchIndex: searchText([
+        row.subject,row.senderName,row.senderEmail,row.body,row.folder,result.type,result.senderGroup,
+        ...result.disciplines,...result.topics,...(row.attachments || []),
+      ].join(' ')) };
     });
   }
 
@@ -824,6 +1436,7 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     const counts = new Map();
     for (const row of catalog) counts.set(row.senderGroup, (counts.get(row.senderGroup) || 0) + 1);
     const nav = $('groups');
+    const focused = nav.contains(document.activeElement) ? document.activeElement.dataset.group : undefined;
     const makeNav = (name, value, icon, count) => {
       const btn = make('button', 'nav-item');
       btn.type = 'button';
@@ -835,6 +1448,7 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     };
     nav.replaceChildren(makeNav('全部邮件', '', 'inbox', catalog.length), make('p','nav-label','按发件人分类'),
       ...groups.map((name, index) => makeNav(name, name, groupIcons[index], counts.get(name) || 0)));
+    if (focused !== undefined) [...nav.querySelectorAll('button')].find(btn => btn.dataset.group === focused)?.focus({preventScroll:true});
     const scoped = state.group ? catalog.filter(row => row.senderGroup === state.group) : catalog;
     const senders = new Map();
     for (const row of scoped) {
@@ -850,6 +1464,7 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     const types = new Set(state.group ? typesFor(state.group) : groups.flatMap(typesFor));
     state.type = fillSelect($('type'), [['','全部类型'], ...types], state.type);
     state.discipline = fillSelect($('discipline'), [['','全部学科'], ...subjects], state.discipline);
+    state.topic = fillSelect($('topic'), [['','全部标签'], ...topics], state.topic);
     fillSelect($('mobile-group'), [['','所有发件人类别'], ...groups], state.group);
     $('catalog-heading').textContent = state.group || '全部邮件';
     $('current-section').textContent = state.group || '全部邮件';
@@ -857,20 +1472,60 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     $('stat-lecture').textContent = number.format(catalog.filter(row => row.type === '讲座').length);
     const added = catalog.length - initialSize;
     const coverage = localPage
-      ? (!seed.demo && seed.note) || '导入校园邮箱的邮件，即可按发件人、内容和讲座学科浏览。'
-      : '这里展示合成邮件。下载离线版，在自己的电脑上导入真实邮件。';
+      ? (!seed.demo && seed.note) || '从企业微信邮箱导入邮件，查看近期截止和活动安排。'
+      : '通知为合成示例，日期以 2026 年 12 月 5 日为准。真实邮件在电脑上导入离线版。';
     $('coverage').textContent = [coverage, added > 0 ? `另在本机导入 ${number.format(added)} 封。` : '', storageWarning].filter(Boolean).join(' ');
+    let newest = -Infinity;
+    for (const row of catalog) if (Number.isFinite(row.datetime)) newest = Math.max(newest, row.datetime);
+    const freshness = $('archive-meta');
+    freshness.hidden = !localPage;
+    freshness.textContent = localPage
+      ? `上次导入 ${formatDate(lastImport,longDate) || '暂无记录'} · 最新邮件 ${newest === -Infinity ? '暂无记录' : longDate.format(newest)}`
+      : '';
   }
 
   function mailTags(row) {
     const tags = make('span','tags');
     tags.append(make('span',`tag${row.type === '讲座' ? ' lecture' : ''}`,row.type));
     for (const label of row.disciplines) tags.append(make('span',`tag ${label === '待确认' ? 'review' : 'subject'}`,label));
-    if (row.images?.length) tags.append(make('span','tag image-tag',row.type === '讲座' ? '有海报' : '有图片'));
+    for (const label of row.topics) tags.append(make('span','tag topic',label));
+    if (row.images?.length || row.posters?.length) tags.append(make('span','tag image-tag',row.type === '讲座' ? '有海报' : '有图片'));
     return tags;
   }
 
-  function mailItem(row) {
+  function noticeDate(value) {
+    if (!value) return '';
+    return formatDate(value.dateOnly ? value.iso + 'T00:00:00+08:00' : value.iso, value.dateOnly ? shortDate : longDate);
+  }
+
+  function deadlineTime(notice) {
+    const deadline = notice.deadline;
+    if (!deadline) return Infinity;
+    return Date.parse(deadline.dateOnly ? deadline.iso + 'T23:59:59.999+08:00' : deadline.iso);
+  }
+
+  function deadlineLabel(deadline) {
+    return /报名|注册|登记|预约|signup|register/i.test(text(deadline?.evidence)) ? '报名截止' : '截止时间';
+  }
+
+  function noticeFacts(row, now, detailed = false) {
+    const {deadline, registrationStart, event, location, status} = row.notice;
+    const expired = deadlineTime(row.notice) <= now.valueOf();
+    const startTime = registrationStart && Date.parse(registrationStart.dateOnly ? registrationStart.iso + 'T00:00:00+08:00' : registrationStart.iso);
+    const statusName = status !== 'open' ? statusLabels[status] || '' : '';
+    const displayStatus = statusName || (expired ? '已截止' : startTime > now.valueOf() ? '尚未开放' : isOpen(row.notice, now) ? '报名中' : '');
+    const facts = [];
+    if (displayStatus) {
+      facts.push(make('span','notice-fact notice-status',displayStatus));
+    }
+    if (deadline) facts.push(make('span','notice-fact',deadlineLabel(deadline) + ' ' + noticeDate(deadline)));
+    if (registrationStart && detailed) facts.push(make('span','notice-fact','报名开始 ' + noticeDate(registrationStart)));
+    if (event && (!deadline || detailed)) facts.push(make('span','notice-fact','活动时间 ' + noticeDate(event)));
+    if (location && detailed) facts.push(make('span','notice-fact','地点 ' + location));
+    return facts;
+  }
+
+  function mailItem(row, words, now) {
     const item = make('button','mail-row');
     item.type = 'button';
     item.dataset.key = row.key;
@@ -880,9 +1535,20 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     const content = make('span','mail-details');
     const meta = make('span','mail-meta');
     meta.append(make('span','mail-sender',displaySender(row)),mailTags(row));
-    const snippet = row.body ? row.body.replace(/\s+/g, ' ').slice(0, 190) : '此邮件没有可显示的文本正文';
+    const body = text(row.body).replace(/\s+/g, ' ');
+    const normalizedBody = searchText(body);
+    const matches = words.map(word => normalizedBody.indexOf(word)).filter(index => index >= 0);
+    const start = normalizedBody.length === body.length && matches.length ? Math.max(0, Math.min(...matches) - 32) : 0;
+    const snippet = body ? (start ? '…' : '') + body.slice(start, start + 190) : '此邮件没有可显示的文本正文';
     content.append(meta,make('span','mail-title',row.subject || '（无主题）'),make('span','mail-snippet',snippet));
+    const facts = noticeFacts(row, now);
+    if (facts.length) {
+      const factRow = make('span','notice-facts');
+      factRow.append(...facts);
+      content.append(factRow);
+    }
     const date = make('span','mail-time',formatDate(row.date,shortDate) || '日期未知');
+    date.title = '发信日期';
     item.append(mark,content,date);
     return item;
   }
@@ -899,31 +1565,43 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
   function renderResults(reset = false) {
     if (reset) state.page = 1;
     const words = searchText(state.query).trim().split(/\s+/).filter(Boolean);
+    const now = browseTime();
     const visible = catalog.filter(row => (!state.group || row.senderGroup === state.group)
       && (!state.sender || row.senderKey === state.sender)
       && (!state.type || row.type === state.type)
       && (!state.discipline || row.disciplines.includes(state.discipline))
+      && (!state.topic || row.topics.includes(state.topic))
       && (state.mode !== 'lecture' || row.type === '讲座')
       && (state.mode !== 'other' || row.type !== '讲座')
       && (state.mode !== 'review' || row.needsReview)
+      && (state.when !== 'due' || isDueSoon(row.notice, now))
+      && (state.when !== 'open' || isOpen(row.notice, now))
       && words.every(word => row.searchIndex.includes(word)));
-    const direction = state.sort === 'new' ? -1 : 1;
-    visible.sort((a,b) => (Number.isFinite(b.datetime) - Number.isFinite(a.datetime)) || direction * ((a.datetime || 0) - (b.datetime || 0)) || a.subject.localeCompare(b.subject,'zh-CN'));
+    const direction = state.sort === 'old' ? 1 : -1;
+    const nextDeadline = ({notice}) => !isPastDeadline(notice, now) && !['cancelled','full','closed'].includes(notice.status)
+      ? deadlineTime(notice) : Infinity;
+    visible.sort((a,b) => (state.sort === 'deadline' && nextDeadline(a) - nextDeadline(b))
+      || (Number.isFinite(b.datetime) - Number.isFinite(a.datetime))
+      || direction * ((a.datetime || 0) - (b.datetime || 0))
+      || text(a.subject).localeCompare(text(b.subject),'zh-CN'));
     const pages = Math.max(1,Math.ceil(visible.length / pageSize));
     state.page = Math.min(state.page,pages);
     const list = $('mail-list');
     $('result-count').textContent = `${number.format(visible.length)} 封邮件`;
     for (const btn of $('modes').querySelectorAll('button')) btn.setAttribute('aria-pressed',String(btn.dataset.mode === state.mode));
+    for (const btn of $('notice-quick').querySelectorAll('button')) btn.setAttribute('aria-pressed',String(btn.dataset.when === state.when));
+    const advancedCount = [state.group, state.sender, state.type, state.discipline, state.topic].filter(Boolean).length;
+    $('advanced-summary').textContent = advancedCount ? '更多筛选（已选 ' + advancedCount + '）' : '更多筛选';
     list.setAttribute('aria-busy','false');
     if (visible.length) {
       const from = (state.page - 1) * pageSize;
-      list.replaceChildren(...visible.slice(from,from + pageSize).map(mailItem));
+      list.replaceChildren(...visible.slice(from,from + pageSize).map(row => mailItem(row, words, now)));
     } else {
       const empty = make('div','empty');
       setIcon(empty,catalog.length ? 'search' : 'mail');
       const title = catalog.length ? '没有符合条件的邮件' : localPage ? '还没有导入邮件' : '这里没有示例邮件';
       const label = catalog.length ? '清除搜索和筛选' : '选择邮件文件';
-      empty.append(make('h3','',title),make('p','',catalog.length ? '可以调整发件人、类型、学科或搜索词。' : '支持 EML、MBOX 和 JSON 批量导入。'));
+      empty.append(make('h3','',title),make('p','',catalog.length ? '可以调整报名时间、标签或搜索词。' : '支持 EML、MBOX 和 JSON 批量导入。'));
       const btn = make('button','button quiet',label);
       btn.type = 'button';
       btn.onclick = catalog.length ? resetFilters : openImport;
@@ -937,13 +1615,13 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
   }
 
   function resetFilters() {
-    Object.assign(state,{group:'',sender:'',type:'',discipline:'',mode:'all',query:''});
+    Object.assign(state,{group:'',sender:'',type:'',discipline:'',topic:'',when:'',mode:'all',query:''});
     $('query').value = '';
     showFilters();renderResults(true);
   }
 
   function selectGroup(group) {
-    Object.assign(state,{group,sender:'',type:'',discipline:'',mode:'all'});
+    state.group = group;
     showFilters();renderResults(true);
   }
 
@@ -965,6 +1643,86 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     container.replaceChildren(...nodes);
   }
 
+  function externalLink(label, href, className = '') {
+    const link = make('a',className,label);
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  }
+
+  function downloadFile(name, content, type) {
+    const href = URL.createObjectURL(new Blob([content], {type}));
+    const link = make('a');
+    link.href = href;
+    link.download = name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+  }
+
+  function showNoticeActions(row) {
+    const now = browseTime();
+    const facts = $('reader-facts');
+    facts.replaceChildren(...noticeFacts(row, now, true));
+    facts.hidden = !facts.childElementCount;
+    const {deadline, registrationStart, event} = row.notice;
+    const evidence = $('reader-evidence');
+    evidence.open = false;
+    const lines = [registrationStart?.evidence, deadline?.evidence, event?.evidence].filter(Boolean);
+    evidence.hidden = !lines.length;
+    $('reader-evidence-text').replaceChildren(...[...new Set(lines)].map(line => make('p','',line)));
+    const status = $('reader-action-status');
+    status.hidden = true;
+    status.textContent = '';
+
+    const body = text(row.body);
+    const unquotedBody = currentBody(body);
+    const plainSignup = [...unquotedBody.matchAll(/(?:报名(?:链接|入口|表单)|注册(?:链接|入口))\s*[:：]?\s*(https?:\/\/[^\s<>，。；）】》]+)/gu)]
+      .slice(0, 8).map(match => ({label:'报名链接',url:match[1].replace(/[),.;]+$/u,'')}));
+    const links = normalizeLinks([...(row.links || []), ...plainSignup]);
+    const unquotedLinks = body === unquotedBody ? links : normalizeLinks(plainSignup);
+    const signup = unquotedLinks.find(link => /报名|注册|signup|register/i.test(link.label) && !/取消|退出|结果|名单|查看|规则/.test(link.label));
+    const actions = $('reader-actions');
+    actions.replaceChildren();
+    if (signup && !isRegistrationUnavailable(row.notice, now)) {
+      if (localPage) actions.append(externalLink('去报名',signup.url,'button primary'));
+      else {
+        const example = make('button','button primary','示例报名入口');
+        example.type = 'button';
+        example.onclick = () => {
+          status.textContent = '这是演示通知，报名按钮仅供试用。';
+          status.hidden = false;
+        };
+        actions.append(example);
+      }
+    }
+    if (localPage) {
+      for (const [field, label] of [['deadline',deadlineLabel(deadline)], ['event','活动时间']]) {
+        const date = row.notice[field];
+        const file = calendarFile(row,row.notice,field,now);
+        if (!file) continue;
+        const button = make('button','button quiet','添加' + label + '到日历');
+        button.type = 'button';
+        button.onclick = () => {
+          const message = '请核对' + label + '（北京时间）' + noticeDate(date) + '\n' + (date.evidence || '');
+          if (window.confirm(message)) downloadFile(label + '.ics', file, 'text/calendar;charset=utf-8');
+        };
+        actions.append(button);
+      }
+    }
+    actions.hidden = !actions.childElementCount;
+    const extra = $('reader-links');
+    const extraLinks = localPage ? links.map(link => externalLink(link.label || link.url, link.url)) : [];
+    extra.hidden = !extraLinks.length;
+    extra.replaceChildren(...(extraLinks.length ? [make('strong','','邮件中的链接'),...extraLinks] : []));
+  }
+
+  function isPastDeadline(notice, now) {
+    return deadlineTime(notice) <= now.valueOf();
+  }
+
   function editTypeChanged() {
     $('edit-subjects').hidden = $('edit-type').value !== '讲座';
   }
@@ -976,6 +1734,7 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     $('reader-subject').textContent = row.subject || '（无主题）';
     $('reader-tags').replaceChildren(make('span','tag',row.senderGroup),mailTags(row));
     $('reader-meta').textContent = [displaySender(row),row.senderName && row.senderName !== row.senderEmail ? row.senderEmail : '',formatDate(row.date,longDate) || '日期未知',row.folder].filter(Boolean).join(' · ');
+    showNoticeActions(row);
     const original = $('reader-original');
     original.hidden = !/^mail-data\/originals\/[a-f\d]+\.eml$/.test(row.original || '');
     if (!original.hidden) {
@@ -984,19 +1743,24 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     } else original.removeAttribute('href');
     linkBody($('reader-body'),row.body || '此邮件没有可显示的文本正文。图片海报和附件请在学校邮箱原件中查看。');
     const gallery = $('reader-images');
-    const pictures = (Array.isArray(row.images) ? row.images : []).filter(image => /^[a-f\d]+\.(?:png|jpe?g|webp|gif)$/.test(image.file));
+    const pictures = (Array.isArray(row.images) ? row.images : [])
+      .filter(image => /^[a-f\d]+\.(?:png|jpe?g|webp|gif)$/.test(image.file))
+      .map(image => ({name:image.name,src:'mail-data/images/' + image.file,allowOpen:true}));
+    if (localPage) pictures.push(...normalizePosters(row.posters).map(poster => ({
+      name:poster.name, src:'data:' + poster.mime + ';base64,' + poster.base64,
+    })));
     gallery.hidden = !pictures.length;
     gallery.replaceChildren(...pictures.map((picture,index) => {
       const figure = make('figure');
-      const link = make('a');
-      link.href = `mail-data/images/${picture.file}`;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
       const image = make('img');
       image.alt = picture.name || `邮件图片 ${index + 1}`;
       image.loading = 'lazy';
-      image.src = link.href;
-      link.append(image);figure.append(link);
+      image.src = picture.src;
+      if (picture.allowOpen) {
+        const link = externalLink('',picture.src);
+        link.append(image);
+        figure.append(link);
+      } else figure.append(image);
       return figure;
     }));
     $('reader-attachments').hidden = !row.attachments?.length;
@@ -1032,45 +1796,134 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     $('import-dialog').showModal();
   }
 
+  function combineMail(old, incoming) {
+    if (!old) return incoming;
+    const extras = {};
+    if (!old.links?.length && incoming.links?.length) extras.links = incoming.links;
+    if (!old.posters?.length && !old.images?.length && incoming.posters?.length) extras.posters = incoming.posters;
+    if (!old.userType && incoming.userType) {
+      extras.userType = incoming.userType;
+      extras.userDisciplines = incoming.userDisciplines;
+    }
+    return Object.keys(extras).length ? {...old, ...extras} : old;
+  }
+
+  function resolveBatch(incoming) {
+    const batch = new Map();
+    const known = new Map();
+    const withoutId = new Map();
+    const fingerprintOf = row => identity({...row, messageId:''});
+    const remember = (row, key) => {
+      const fingerprint = fingerprintOf(row);
+      if (!known.has(fingerprint)) known.set(fingerprint, key);
+      if (!row.messageId && !withoutId.has(fingerprint)) withoutId.set(fingerprint, key);
+    };
+    for (const [key,row] of rows) remember(row, key);
+    for (const row of incoming) {
+      const key = identity(row);
+      const fingerprint = fingerprintOf(row);
+      const target = rows.has(key) || batch.has(key) ? key
+        : (row.messageId ? withoutId : known).get(fingerprint) || key;
+      batch.set(target, combineMail(batch.get(target), row));
+      remember(row, target);
+    }
+    return batch;
+  }
+
+  function applyBatch(result) {
+    for (const item of result.items) rows.set(item.key, item.row);
+    for (const rule of result.appliedRules) senderRules[rule.key] = rule.group;
+    if (result.recordedImport > lastImport) lastImport = result.recordedImport;
+    rebuild();showFilters();renderResults(true);
+  }
+
+  function setArchiveBusy(busy) {
+    archiveBusy = busy;
+    for (const id of ['import-files','import-folder','choose-folder','backup-archive','restore-archive','restore-file']) $(id).disabled = busy;
+  }
+
   async function importFiles(files) {
-    if (!localPage || !files.length || $('import-files').disabled) return;
+    if (!localPage || !files.length || archiveBusy) return;
     const status = $('import-status');
-    $('import-files').disabled = true;
+    setArchiveBusy(true);
     status.textContent = `正在读取 ${files.length} 个文件…`;
     try {
       const result = await parseFiles(files);
-      const incoming = new Map();
-      const known = new Set();
-      const knownWithoutId = new Set();
-      for (const row of rows.values()) {
-        const fingerprint = identity({...row,messageId:''});
-        known.add(fingerprint);
-        if (!row.messageId) knownWithoutId.add(fingerprint);
-      }
-      for (const row of result.rows) {
-        const key = identity(row);
-        const fingerprint = identity({...row,messageId:''});
-        const duplicatesAnUnidentifiedMail = (row.messageId ? knownWithoutId : known).has(fingerprint);
-        if (!rows.has(key) && !incoming.has(key) && !duplicatesAnUnidentifiedMail) {
-          incoming.set(key,row);
-          known.add(fingerprint);
-          if (!row.messageId) knownWithoutId.add(fingerprint);
-        }
-      }
-      const persisted = incoming.size && db ? await save(incoming,null,true) : false;
-      const imported = persisted || [...incoming];
-      for (const [key,row] of imported) rows.set(key,row);
-      rebuild();resetFilters();
-      const skipped = result.rows.length - imported.length;
-      const messages = [`新增 ${imported.length} 封，跳过 ${skipped} 封重复邮件。`];
-      if (!persisted && imported.length) messages.push('此浏览器无法访问本地存储，关闭页面后本次导入会清除。');
+      const batch = await saveBatch(resolveBatch(result.rows), [], result.rows.length ? new Date().toISOString() : '');
+      applyBatch(batch);
+      const added = batch.items.filter(item => item.added).length;
+      const enriched = batch.items.filter(item => item.changed && !item.added).length;
+      const skipped = result.rows.length - added - enriched;
+      const messages = [`新增 ${added} 封，跳过 ${skipped} 封重复邮件。`];
+      if (enriched) messages.push(`已为 ${enriched} 封旧邮件补充报名链接或海报。`);
+      if (!batch.persisted && result.rows.length) messages.push('此浏览器无法访问本地存储，关闭页面后本次导入会清除。');
       if (result.errors.length) messages.push(...result.errors.slice(0,4),...(result.errors.length > 4 ? [`另有 ${result.errors.length - 4} 个文件未成功读取。`] : []));
       status.textContent = messages.join('\n');
     } catch {
       status.textContent = '导入未保存。请确认浏览器本地存储可用，并重试。';
     } finally {
-      $('import-files').disabled = false;
+      setArchiveBusy(false);
       $('import-files').value = '';
+      $('import-folder').value = '';
+    }
+  }
+
+  function exportArchive() {
+    if (!localPage || archiveBusy) return;
+    const archive = {
+      format:'suat-campus-mail-archive', version:1, lastImport,
+      messages:[...rows.values()].map(({original,images,...row}) => row),
+      senders:Object.entries(senderRules).map(([key,group]) => ({key,group})),
+    };
+    downloadFile('SUAT-校园邮件档案备份.json',JSON.stringify(archive),'application/json;charset=utf-8');
+    $('import-status').textContent = `已生成 ${archive.messages.length} 封邮件的本地备份。`;
+  }
+
+  function readBackup(input) {
+    if (input?.format !== 'suat-campus-mail-archive' || input.version !== 1 ||
+        !Array.isArray(input.messages) || !Array.isArray(input.senders)) {
+      throw new Error('请选择从本工具下载的档案备份。');
+    }
+    const types = new Set(groups.flatMap(typesFor));
+    const messages = input.messages.map(entry => {
+      const row = normalizeJson(entry);
+      if (!row) throw new Error('备份含无法读取的邮件。');
+      if (types.has(entry.userType)) {
+        row.userType = entry.userType;
+        row.userDisciplines = Array.isArray(entry.userDisciplines) ? entry.userDisciplines.filter(value => subjects.includes(value)) : [];
+      }
+      return row;
+    });
+    const validRules = input.senders.filter(rule => typeof rule?.key === 'string' && rule.key.length <= 320 && groups.includes(rule.group));
+    const senders = [...new Map(validRules.map(rule => [rule.key,{key:rule.key,group:rule.group}])).values()];
+    const date = Date.parse(input.lastImport);
+    return {messages, senders, importedAt:Number.isFinite(date) ? new Date(date).toISOString() : ''};
+  }
+
+  async function restoreArchive(file) {
+    if (!localPage || !file || archiveBusy) return;
+    const status = $('import-status');
+    status.textContent = '正在读取档案备份…';
+    setArchiveBusy(true);
+    try {
+      let data;
+      try {
+        data = readBackup(JSON.parse(await file.text()));
+      } catch (error) {
+        status.textContent = error instanceof SyntaxError ? '备份文件无法读取，请选择有效的 JSON 备份。' : error.message;
+        return;
+      }
+      const batch = await saveBatch(resolveBatch(data.messages),data.senders,data.importedAt);
+      applyBatch(batch);
+      const added = batch.items.filter(item => item.added).length;
+      const updated = batch.items.filter(item => item.changed && !item.added).length;
+      status.textContent = `恢复完成。新增 ${added} 封，补充 ${updated} 封，保留本机已有的分类修正。` +
+        (batch.persisted ? '' : ' 本次恢复仅在当前页面有效。');
+    } catch {
+      status.textContent = '档案恢复失败。请确认本机存储有足够空间后重试。';
+    } finally {
+      setArchiveBusy(false);
+      $('restore-file').value = '';
     }
   }
 
@@ -1080,6 +1933,7 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
   });
   $('mobile-group').onchange = event => selectGroup(event.target.value);
   $('query').oninput = event => { state.query = event.target.value;renderResults(true); };
+  $('topic').onchange = event => { state.topic = event.target.value;renderResults(true); };
   $('sender').onchange = event => { state.sender = event.target.value;renderResults(true); };
   $('sort').onchange = event => { state.sort = event.target.value;renderResults(true); };
   $('type').onchange = event => {
@@ -1097,6 +1951,11 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     renderResults(true);
   };
   for (const btn of document.querySelectorAll('button[data-mode]')) btn.onclick = () => setMode(btn.dataset.mode);
+  for (const btn of $('notice-quick').querySelectorAll('button')) btn.onclick = () => {
+    state.when = btn.dataset.when;
+    if (state.when === 'due') $('sort').value = state.sort = 'deadline';
+    renderResults(true);
+  };
   $('prev').onclick = () => {state.page--;renderResults();$('catalog-heading').scrollIntoView({block:'start'});};
   $('next').onclick = () => {state.page++;renderResults();$('catalog-heading').scrollIntoView({block:'start'});};
   $('mail-list').onclick = event => {
@@ -1127,11 +1986,28 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
   };
   $('import-open').onclick = openImport;
   $('import-files').onchange = event => importFiles([...event.target.files]);
+  $('choose-folder').hidden = !('webkitdirectory' in $('import-folder'));
+  $('choose-folder').onclick = () => $('import-folder').click();
+  $('import-folder').onchange = event => {
+    const files = [...event.target.files].filter(file => /\.(?:eml|mbox|json)$/i.test(file.name));
+    if (files.length) importFiles(files);
+    else $('import-status').textContent = '该文件夹里没有 EML、MBOX 或 JSON 文件。';
+    event.target.value = '';
+  };
+  $('backup-archive').onclick = exportArchive;
+  $('restore-archive').onclick = () => $('restore-file').click();
+  $('restore-file').onchange = event => restoreArchive(event.target.files[0]);
   $('drop-zone').ondragover = event => {event.preventDefault();$('drop-zone').classList.add('drag');};
   $('drop-zone').ondragleave = () => $('drop-zone').classList.remove('drag');
   $('drop-zone').ondrop = event => {event.preventDefault();$('drop-zone').classList.remove('drag');importFiles([...event.dataTransfer.files]);};
   for (const btn of document.querySelectorAll('[data-close]')) btn.onclick = () => $(btn.dataset.close).close();
-  $('reader').addEventListener('close',() => $('reader-images').replaceChildren());
+  $('reader').addEventListener('close',() => {
+    $('reader-images').replaceChildren();
+    if (document.activeElement === document.body) {
+      const row = [...$('mail-list').querySelectorAll('button[data-key]')].find(button => button.dataset.key === state.active);
+      (row || $('query')).focus({preventScroll:true});
+    }
+  });
 
   async function start() {
     if (!localPage) {
@@ -1145,12 +2021,13 @@ dialog{inset:auto auto 0 0;margin:auto;width:min(730px,calc(100% - 28px));max-he
     }
     try {
       db = await getDatabase();
-      const [saved,rules] = await Promise.all([readStore('messages'),readStore('senders')]);
+      const [saved,rules,settings] = await Promise.all([readStore('messages'),readStore('senders'),readStore('settings')]);
       for (const row of saved) rows.set(identity(row),row);
       for (const rule of rules) senderRules[rule.key] = rule.group;
+      lastImport = settings[0] || '';
     } catch {
       db = null;
-      storageWarning = '当前浏览器无法保存本机导入。';
+      storageWarning = '当前无法保存本机导入。可以关闭其他档案窗口后刷新重试。';
     }
     rebuild();showFilters();renderResults();
     $('import-open').disabled = false;
