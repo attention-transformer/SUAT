@@ -7,6 +7,7 @@ on:
       - 'SUAT-Facilities-Campus-Notice/**'
       - '!SUAT-Facilities-Campus-Notice/README.md'
       - 'SUAT-Campus-Email-Management/**'
+      - 'SUAT-Campus-3D scene-Tipping/index.html'
       - '.github/workflows/suat-facilities-pages.yml'
   workflow_dispatch:
 
@@ -60,6 +61,11 @@ jobs:
           project=SUAT-Campus-Email-Management
           mkdir -p "_site/$project"
           cp "$project/index.html" "_site/$project/"
+      - name: Stage the public campus 3D scene
+        shell: bash
+        run: |
+          mkdir -p "_site/SUAT-Campus-3D scene-Tipping"
+          cp "SUAT-Campus-3D scene-Tipping/index.html" "_site/SUAT-Campus-3D scene-Tipping/"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
