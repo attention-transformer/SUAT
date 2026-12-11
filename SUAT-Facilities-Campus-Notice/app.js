@@ -16,9 +16,9 @@
   const statusSelect = $('schedule-status');
   const resultFilters = $('schedule-result-filters');
   const roomCount = $('room-count');
-  const dayButtons = [$('schedule-today'), $('schedule-tomorrow')];
-  const clockButtons = new Map([[$('schedule-now'), 1], [$('schedule-next-two-hours'), 120]]);
-  const quickButtons = [...clockButtons.keys(), ...dayButtons];
+  const customButton = $('schedule-custom');
+  const clockButtons = new Map([[$('schedule-now'), 1], [$('schedule-next-hour'), 60]]);
+  const quickButtons = [...clockButtons.keys(), customButton];
   const quickQueryNote = $('quick-query-note');
   const dialog = $('import-dialog');
   const importForm = $('import-form');
@@ -26,17 +26,20 @@
   const importWeek = $('import-week-one');
   const importSubmit = $('import-submit');
   const importError = $('import-error');
+  const snapshotDate = $('snapshot-date');
+  const remember = $('import-remember');
+  const forget = $('forget-schedule');
+  const storageKey = 'suat-classroom-snapshot-v1';
 
   const statusLabels = {
     occupied: '有排课',
-    unlisted: '课表未排课',
+    unlisted: '课表无排课（非实时）',
     unknown: '数据不足',
   };
   const statusOrder = { unlisted: 0, unknown: 1, occupied: 2 };
   const roomSort = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' });
   const emptyData = { rooms: [], slots: [], coverage: [] };
   const clockSource = schedule?.classroomClockSource;
-  const initialDataLabel = '导入本地课表后，按日期或节次查询。';
   const clockFirstDate = clockSource?.weekOne;
   const clockLastDate = clockSource?.lastDate;
 
@@ -80,8 +83,8 @@
   let showBuilding = false;
   let showNextPeriod = false;
   let showLessonTimes = false;
-  let activeClockButton = null;
-  let academicImport = null;
+  let activeClockButton = $('schedule-now');
+  let snapshot = null;
   let importAttempt = 0;
 
   function buildingNames() {
@@ -95,8 +98,6 @@
     if (choices.length > 1) choices.unshift(['*', '所有楼栋']);
     replaceOptions(buildingSelect, choices, '*');
     $('query-button').disabled = !schedule || choices.length === 0;
-    dayButtons.forEach((button) => { button.disabled = $('query-button').disabled; });
-    syncClockButtons();
   }
 
   function syncQueryInputs() {
@@ -116,17 +117,8 @@
 
   function canUseOfficialClock(date) {
     return Boolean(clockSource && data.rooms.length && campusSelect.value === clockSource.campus
-      && (!academicImport || academicImport.weekOne === clockFirstDate)
+      && (!snapshot?.weekOne || snapshot.weekOne === clockFirstDate)
       && date >= clockFirstDate && date <= clockLastDate);
-  }
-
-  function syncClockButtons() {
-    const canUseClock = !$('query-button').disabled && canUseOfficialClock(dateInChina(0));
-    for (const button of clockButtons.keys()) button.disabled = !canUseClock;
-    quickQueryNote.hidden = canUseClock;
-    quickQueryNote.textContent = data === emptyData
-      ? '先导入课表。'
-      : '按时钟查询仅适用于主校区 2026 年秋季的已核对日期，其余范围可按日期和节次查询。';
   }
 
   function formatClock(minutes) {
@@ -144,7 +136,9 @@
       name.scope = 'row';
       if (showBuilding) name.append(element('div', record.building, 'room-building'));
       const status = element('td');
-      status.append(element('span', statusLabels[record.status], `tag tag-${record.status}`));
+      const label = record.status === 'occupied' && schedule.snapshotState(snapshot?.date, dateInChina(0)) !== 'fresh'
+        ? '导入课表有排课记录' : statusLabels[record.status];
+      status.append(element('span', label, `tag tag-${record.status}`));
       const periods = [...new Set(record.slots.map(periodLabel))].join('、');
       tr.append(name, status, element('td', periods || '—'));
       if (showNextPeriod) {
@@ -170,7 +164,7 @@
     const dateNote = $('date-note');
     dateNote.hidden = true;
     if (data.rooms.length === 0 || !schedule) {
-      feedback.textContent = message || '导入自己的课表，或先下载示例体验。';
+      feedback.textContent = message || '数据不足。请导入教务系统导出的课表，或打开教务系统核对。';
       renderRoomResults();
       return;
     }
@@ -192,7 +186,8 @@
     showLessonTimes = canUseOfficialClock(filters.date);
     $('next-period-heading').hidden = !showNextPeriod;
     try {
-      foundRooms = buildings.flatMap((building) => schedule.queryRooms(data, { ...filters, building, includeNext: true })
+      const allowCoverage = !snapshot.demo && schedule.snapshotState(snapshot.date, dateInChina(0)) === 'fresh';
+      foundRooms = buildings.flatMap((building) => schedule.queryRooms(data, { ...filters, building, includeNext: true, allowCoverage })
         .map((room) => ({ ...room, building })));
     } catch (error) {
       feedback.textContent = error.message;
@@ -205,7 +200,11 @@
     const scope = buildingSelect.value === '*' ? '所有楼栋' : buildingSelect.value;
     const counts = { unlisted: 0, occupied: 0, unknown: 0 };
     for (const room of foundRooms) counts[room.status] += 1;
-    const known = `${counts.occupied} 处有排课 · ${counts.unlisted} 处课表未排课 · ${counts.unknown} 处数据不足`;
+    const known = [
+      counts.occupied && `${counts.occupied} 处有排课记录`,
+      counts.unlisted && `${counts.unlisted} 处课表无排课（非实时）`,
+      counts.unknown && `${counts.unknown} 处数据不足`,
+    ].filter(Boolean).join(' · ');
     let selectedTime = periodLabel(filters);
     if (clock) {
       const start = formatClock(clock.startMinute);
@@ -216,29 +215,43 @@
     feedback.textContent = message ? `${message} ${countText}` : countText;
   }
 
-  function setData(nextData, message, label, importedAcademic = null) {
+  function setData(nextData, message, metadata = null, summary = '') {
     data = nextData;
-    academicImport = importedAcademic;
+    snapshot = metadata;
     const academicSummary = $('academic-import-summary');
-    academicSummary.textContent = academicImport?.summary || '';
-    academicSummary.hidden = !academicImport;
-    $('schedule-source').textContent = label;
+    academicSummary.textContent = summary;
+    academicSummary.hidden = !summary;
     $('reset-schedule').hidden = data === emptyData;
+    for (const field of document.querySelectorAll('[data-schedule-location]')) field.hidden = !data.rooms.length;
     syncQueryInputs();
     refreshQuery(message);
   }
 
   function updateQuickButtons(activeButton) {
     quickButtons.forEach((button) => button.setAttribute('aria-pressed', String(button === activeButton)));
+    for (const field of document.querySelectorAll('[data-custom-time]')) field.hidden = activeButton !== customButton;
+    $('query-form').hidden = activeButton !== customButton && !data.rooms.length;
   }
 
-  function useAllDay(dayOffset) {
-    activeClockButton = null;
-    dateInput.value = dateInChina(dayOffset);
-    startSelect.value = '1';
-    endSelect.value = '12';
-    validatePeriods();
-    updateQuickButtons(dayButtons[dayOffset]);
+  function showSnapshot() {
+    const source = $('schedule-source');
+    const coverage = $('snapshot-coverage');
+    if (!snapshot) {
+      source.textContent = '来源：尚未导入课表。数据日期未知。';
+      coverage.textContent = '覆盖：暂无已核实的教室或时段。';
+      return;
+    }
+    const freshness = schedule.snapshotState(snapshot.date, dateInChina(0));
+    const age = { fresh: '', stale: '（已超过 7 天）', undated: '（日期未知或无效）' };
+    const kind = { xlsx: '教务 Excel（本机导入）', csv: '本机导入 CSV', json: '本机导入 JSON' };
+    source.textContent = `来源：${snapshot.demo ? '模拟课表，仅用于演示' : kind[snapshot.kind]}。课表核对日期：${snapshot.date || '未填写'}${age[freshness]}。`;
+    const dates = [...new Set(data.slots.map(slot => slot.date))].sort();
+    const range = dates.length ? `排课记录日期 ${dates[0]}${dates.length > 1 ? ' 至 ' + dates.at(-1) : ''}。` : '文件中没有排课记录。';
+    const declared = data.coverage.length
+      ? `文件声明 ${data.coverage.length} 个楼栋日期范围，逐日按查询结果判断。`
+      : '文件未声明完整覆盖，查无记录时显示「数据不足」。';
+    const usable = snapshot.demo || freshness !== 'fresh' ? '当前覆盖不能用于判断无排课。' : '';
+    coverage.textContent = '覆盖：' + range + declared + usable;
   }
 
   function periodsForClock(clock) {
@@ -249,14 +262,24 @@
   }
 
   function refreshQuery(message = '') {
+    showSnapshot();
+    updateQuickButtons(activeClockButton || customButton);
+    quickQueryNote.hidden = true;
     if (!activeClockButton) {
       showQuery(message);
       return;
     }
     const clock = schedule.classroomClockWindow(new Date(), clockButtons.get(activeClockButton));
+    dateInput.value = clock.date;
+    quickQueryNote.textContent = `${clock.date} · 北京时间 ${formatClock(clock.startMinute)}${clockButtons.get(activeClockButton) > 1 ? '–' + formatClock(clock.endMinute) : ''}`;
+    quickQueryNote.hidden = false;
     if (!canUseOfficialClock(clock.date)) {
-      useAllDay(0);
-      showQuery(message);
+      foundRooms = [];
+      renderRoomResults();
+      $('date-note').hidden = true;
+      feedback.textContent = data === emptyData
+        ? (message || '数据不足。请导入教务课表，或打开教务系统查询。')
+        : '当前校区或日期的节次时间未核对。请选择「自选时间」按节次查询。';
       return;
     }
     const periods = periodsForClock(clock);
@@ -264,18 +287,18 @@
     startSelect.value = periods[0] || '1';
     endSelect.value = periods.at(-1) || '12';
     validatePeriods();
-    updateQuickButtons(activeClockButton);
     showQuery(message, clock);
   }
 
   const periodOptions = Array.from({ length: 12 }, (_, i) => [String(i + 1), `第 ${i + 1} 节`]);
   replaceOptions(startSelect, periodOptions, '1');
   replaceOptions(endSelect, periodOptions, '12');
-  useAllDay(0);
-  dayButtons.forEach((button, dayOffset) => button.addEventListener('click', () => {
-    useAllDay(dayOffset);
-    showQuery();
-  }));
+  dateInput.value = dateInChina(0);
+  customButton.addEventListener('click', () => {
+    activeClockButton = null;
+    refreshQuery();
+    dateInput.focus();
+  });
   for (const button of clockButtons.keys()) {
     button.addEventListener('click', () => {
       activeClockButton = button;
@@ -285,13 +308,11 @@
   $('query-form').addEventListener('submit', (event) => {
     event.preventDefault();
     activeClockButton = null;
-    updateQuickButtons(null);
-    showQuery();
+    refreshQuery();
   });
   [dateInput, startSelect, endSelect].forEach((input) => input.addEventListener('change', () => {
     activeClockButton = null;
     validatePeriods();
-    updateQuickButtons(null);
   }));
   campusSelect.addEventListener('change', () => {
     syncBuildings();
@@ -305,6 +326,33 @@
 
   function isExcel(file) {
     return /\.xlsx$/i.test(file.name);
+  }
+
+  function changeSavedSnapshot(payload) {
+    const status = $('storage-status');
+    try {
+      if (payload) localStorage.setItem(storageKey, JSON.stringify(payload));
+      else localStorage.removeItem(storageKey);
+      status.textContent = payload ? '已记住。仅保存在此浏览器，可随时清除。' : '本次只在当前页面使用。';
+      return true;
+    } catch {
+      status.textContent = payload ? '浏览器无法记住这份课表。本次导入仍可查询。' : '浏览器未能清除保存的课表，请清除此页面的网站数据。';
+      return false;
+    }
+  }
+
+  function readSavedSnapshot() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (!saved) return null;
+      if (!['xlsx', 'csv', 'json'].includes(saved.snapshot?.kind)) throw new Error();
+      const timetable = schedule.normalizeData(saved.timetable);
+      if (!timetable.rooms.length) throw new Error();
+      return { timetable, snapshot: saved.snapshot };
+    } catch {
+      changeSavedSnapshot(null);
+      return null;
+    }
   }
 
   function updateImportFields() {
@@ -370,8 +418,11 @@
     importAttempt += 1;
     importFile.disabled = false;
     importSubmit.disabled = false;
+    snapshotDate.disabled = false;
+    remember.disabled = false;
     importForm.reset();
-    importWeek.value = academicImport?.weekOne || clockSource?.weekOne || '';
+    importWeek.value = snapshot?.weekOne || clockSource?.weekOne || '';
+    snapshotDate.max = dateInChina(0);
     updateImportFields();
     dialog.showModal();
   });
@@ -381,29 +432,40 @@
     if (!files.length || importSubmit.disabled) return;
     const attempt = ++importAttempt;
     const weekOne = importWeek.value;
+    const date = snapshotDate.value;
+    const keep = remember.checked;
     importSubmit.disabled = true;
     importFile.disabled = true;
     importWeek.disabled = true;
+    snapshotDate.disabled = true;
+    remember.disabled = true;
     importError.hidden = true;
     try {
       const [file] = files;
-      let imported, parsedAcademic;
+      let imported, parsedAcademic, kind;
       if (files.every(isExcel)) {
+        kind = 'xlsx';
         parsedAcademic = await readAcademicExport(files, weekOne);
         imported = parsedAcademic.timetable;
       } else if (files.length > 1) {
         throw new Error('合并导入仅支持同一学期的教务 Excel。CSV 或 JSON 请单独选择。');
       } else if (/\.csv$/i.test(file.name)) {
+        kind = 'csv';
         imported = schedule.parseCsv(await file.text());
       } else if (/\.json$/i.test(file.name)) {
+        kind = 'json';
         imported = schedule.normalizeData(JSON.parse((await file.text()).replace(/^\uFEFF/, '')));
       } else {
         throw new Error('请选择教务 Excel（.xlsx）、CSV 或 JSON 文件。');
       }
       if (imported.rooms.length === 0) throw new Error('文件没有可查询的房间。');
       if (!dialog.open || attempt !== importAttempt) return;
-      const label = parsedAcademic ? '教务 Excel（本地）' : '本地导入';
-      setData(imported, '已导入本地文件。', `${label} · ${imported.rooms.length} 处教室及教学场地`, parsedAcademic);
+      const demo = imported.rooms.some(room => room.campus === '示例校区');
+      const metadata = { kind, date, demo, weekOne: parsedAcademic?.weekOne || '' };
+      if (keep) changeSavedSnapshot({ timetable: imported, snapshot: metadata });
+      else changeSavedSnapshot(null);
+      setData(imported, '已导入课表。', metadata, parsedAcademic?.summary);
+      forget.hidden = false;
       dialog.close();
     } catch (error) {
       if (!dialog.open || attempt !== importAttempt) return;
@@ -414,14 +476,21 @@
         importFile.disabled = false;
         importSubmit.disabled = false;
         importWeek.disabled = $('academic-week').hidden;
+        snapshotDate.disabled = false;
+        remember.disabled = false;
       }
     }
   });
-  $('reset-schedule').addEventListener('click', () => {
+  function clearSchedule() {
     importAttempt += 1;
-    setData(emptyData, '已清除导入的课表。', initialDataLabel);
+    const cleared = changeSavedSnapshot(null);
+    if (cleared) $('storage-status').textContent = '';
+    forget.hidden = cleared;
+    setData(emptyData, '已清除当前课表。');
     dialog.close();
-  });
+  }
+  $('reset-schedule').addEventListener('click', clearSchedule);
+  forget.addEventListener('click', clearSchedule);
   if (clockSource) {
     const source = element('p');
     source.append(`主校区 ${clockFirstDate} 至 ${clockLastDate} 的快捷查询使用北京时间。节次于 ${clockSource.verifiedOn} 核对，查询只使用你导入的课表。 `,
@@ -429,7 +498,12 @@
     $('schedule-details').append(source);
     $('schedule-notes').hidden = false;
   }
-  setData(emptyData, '', initialDataLabel);
+  const saved = readSavedSnapshot();
+  if (saved) {
+    $('storage-status').textContent = '已载入此浏览器记住的课表。';
+    forget.hidden = false;
+  }
+  setData(saved?.timetable || emptyData, '', saved?.snapshot);
 
   const directory = globalThis.CampusDirectory;
   const directoryForm = $('facility-query');

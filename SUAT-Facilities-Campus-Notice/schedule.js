@@ -48,6 +48,16 @@
     return value;
   }
 
+  function snapshotState(date, today) {
+    try {
+      const age = Date.parse(calendarDate(today)) - Date.parse(calendarDate(date));
+      if (age < 0) return 'undated';
+      return age <= 7 * 86_400_000 ? 'fresh' : 'stale';
+    } catch {
+      return 'undated';
+    }
+  }
+
   function period(value) {
     const number = typeof value === 'string' && /^\d{1,2}$/.test(value) ? Number(value) : value;
     if (!Number.isInteger(number) || number < 1 || number > 12) throw new Error('节次须为 1–12 的整数');
@@ -212,7 +222,7 @@
     const samePlace = entry => entry.campus === campus && entry.building === building;
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
     const weekend = weekday === 0 || weekday === 6;
-    const complete = normalized.coverage.some(entry => samePlace(entry) && entry.from <= date && date <= entry.to
+    const complete = options.allowCoverage !== false && normalized.coverage.some(entry => samePlace(entry) && entry.from <= date && date <= entry.to
       && (!weekend || (entry.from === date && entry.to === date)));
 
     const matches = new Map();
@@ -242,6 +252,6 @@
   }
 
   globalThis.CampusSchedule = Object.freeze({
-    parseCsv, normalizeData, queryRooms, getClassroomPeriod, classroomClockWindow, classroomClockSource,
+    parseCsv, normalizeData, queryRooms, getClassroomPeriod, classroomClockWindow, classroomClockSource, snapshotState,
   });
 })();

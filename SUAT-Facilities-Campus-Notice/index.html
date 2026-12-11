@@ -6,16 +6,16 @@
   <meta name="description" content="按当前时段查询深理工教室排课，按用途筛选书院场地与图书馆空间。">
   <meta name="color-scheme" content="light">
   <title>深理工设施查询</title>
-  <link rel="stylesheet" href="styles.css?v=20261203-calendar">
+  <link rel="stylesheet" href="styles.css?v=20261211-classroom">
   <script defer src="catalog.js?v=20261203-calendar"></script>
   <script defer src="directory.js?v=20261203-calendar"></script>
-  <script defer src="schedule.js?v=20261203-calendar"></script>
+  <script defer src="schedule.js?v=20261211-classroom"></script>
   <script defer src="vendor/sax.js?v=20261203-calendar"></script>
   <script defer src="xlsx-reader.js?v=20261203-calendar"></script>
   <script defer src="academic-export.js?v=20261203-calendar"></script>
   <script defer src="calendar.js?v=20261203-calendar"></script>
   <script defer src="reminders.js?v=20261203-calendar"></script>
-  <script defer src="app.js?v=20261203-calendar"></script>
+  <script defer src="app.js?v=20261211-classroom"></script>
 </head>
 <body>
   <a class="skip-link" href="#classrooms">跳到教室查询</a>
@@ -34,52 +34,42 @@
   </header>
 
   <main class="shell">
-    <section class="hero" aria-labelledby="page-title">
-      <div class="hero-copy">
-        <h1 id="page-title">校园设施查询</h1>
-        <p>查教室排课，找书院会议室、多功能厅和图书馆讨论间。</p>
-        <div class="hero-actions">
-          <a class="button hero-primary" href="#classrooms">查教室排课</a>
-          <a class="button hero-secondary" href="#facilities">找小组场地</a>
-          <a class="button hero-secondary" href="#reminders">设上课提醒</a>
-        </div>
-      </div>
-      <figure class="campus-art">
-        <div class="campus-art-shapes" aria-hidden="true"><span></span><span></span><span></span></div>
-        <figcaption><a href="https://www.suat-sz.edu.cn/info/1297/2143.htm" target="_blank" rel="noopener noreferrer">查看主校区官网图集</a></figcaption>
-      </figure>
-    </section>
-
     <section class="section" id="classrooms" aria-labelledby="classroom-title">
       <div class="section-heading">
         <div>
-          <h2 id="classroom-title">教室排课</h2>
-          <p id="schedule-source">导入课表后查询。文件只在当前浏览器页面处理。</p>
+          <h1 id="classroom-title">查教室排课</h1>
+          <p>查看指定时段的课程安排。教室是否开放或有人使用，需现场确认。</p>
         </div>
         <div class="section-actions">
           <a class="button secondary" href="examples/demo-schedule.csv" download>下载示例</a>
           <button type="button" class="button primary" id="open-import">导入课表</button>
+          <button type="button" class="button secondary" id="forget-schedule" hidden>清除本机课表</button>
         </div>
       </div>
       <div class="panel">
         <div class="quick-query" role="group" aria-label="快捷查询教室排课">
-          <button type="button" class="button secondary" id="schedule-now" aria-pressed="false">现在</button>
-          <button type="button" class="button secondary" id="schedule-next-two-hours" aria-pressed="false">未来两小时</button>
-          <button type="button" class="button secondary" id="schedule-today" aria-pressed="true">今天全天</button>
-          <button type="button" class="button secondary" id="schedule-tomorrow" aria-pressed="false">明天全天</button>
+          <button type="button" class="button secondary" id="schedule-now" aria-pressed="true">现在</button>
+          <button type="button" class="button secondary" id="schedule-next-hour" aria-pressed="false">接下来 1 小时</button>
+          <button type="button" class="button secondary" id="schedule-custom" aria-pressed="false">自选时间</button>
           <p class="quick-query-note" id="quick-query-note" hidden></p>
         </div>
         <form id="query-form" class="query-form" aria-label="查询教室排课">
-          <label class="field">日期<input id="date" type="date" required></label>
-          <label class="field">校区<select id="campus" required></select></label>
-          <label class="field">楼栋<select id="building" required></select></label>
-          <div class="period-group">
+          <label class="field" data-custom-time>日期（北京时间）<input id="date" type="date" required></label>
+          <label class="field" data-schedule-location>校区<select id="campus" required></select></label>
+          <label class="field" data-schedule-location>楼栋<select id="building" required></select></label>
+          <div class="period-group" data-custom-time>
             <label class="field">起始节次<select id="start-period" required></select></label>
             <label class="field">结束节次<select id="end-period" required></select></label>
           </div>
-          <button type="submit" class="button primary" id="query-button">查询</button>
+          <button type="submit" class="button primary" id="query-button" data-custom-time>查询</button>
         </form>
         <div class="panel-body">
+          <div class="snapshot-status" aria-live="polite">
+            <p id="schedule-source"></p>
+            <p id="snapshot-coverage"></p>
+            <p id="storage-status"></p>
+            <a href="https://jw.suat-sz.edu.cn/" target="_blank" rel="noopener noreferrer">打开教务系统查询或导出课表</a>
+          </div>
           <p id="academic-import-summary" class="scope-note date-note" hidden></p>
           <p class="scope-note" id="schedule-scope">结果来自你导入的课表。考试、临时借用和现场使用情况以学校最新安排为准。</p>
           <p class="date-note" id="date-note" hidden></p>
@@ -88,7 +78,7 @@
             <label class="field">查找房间<input id="room-search" type="search" placeholder="输入房间号" autocomplete="off"></label>
             <label class="field">排课状态<select id="schedule-status">
               <option value="all">全部状态</option>
-              <option value="unlisted">课表未排课</option>
+              <option value="unlisted">课表无排课（非实时）</option>
               <option value="occupied">有排课</option>
               <option value="unknown">数据不足</option>
             </select></label>
@@ -229,6 +219,10 @@
         <p>可同时选择同一学期的本科和研究生 Excel。CSV 或 JSON 请单独选择。</p>
       </div>
       <label id="academic-week" class="field classroom-week" hidden>第 1 教学周的周一<input type="date" id="import-week-one"></label>
+      <label class="field classroom-week">课表核对日期（北京时间，可留空）<input type="date" id="snapshot-date"></label>
+      <p class="scope-note">请填这份课表实际导出或核对的日期。超过 7 天、日期未知或覆盖未确认时，查不到课程会显示「数据不足」。</p>
+      <label class="remember-option"><input type="checkbox" id="import-remember"> 在此浏览器记住教室排课</label>
+      <p class="scope-note">勾选后只保留校区、楼栋、房间、排课日期和节次、覆盖信息及核对日期。原 Excel、姓名、个人课表和登录信息均不保存。</p>
       <p id="import-error" role="alert" class="import-error" hidden></p>
       <div class="dialog-actions">
         <button type="submit" class="button primary" id="import-submit">导入</button>

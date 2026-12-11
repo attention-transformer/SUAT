@@ -72,6 +72,16 @@ input:disabled, select:disabled { color: #696171; opacity: .78; cursor: default;
 .quick-query { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 20px; border-bottom: 1px solid var(--border); background: #f5f0fa; }
 .quick-query button[aria-pressed=true] { color: #fff; background: var(--purple); border-color: var(--purple); }
 .quick-query-note { flex-basis: 100%; color: var(--muted); font-size: .8rem; }
+#classrooms { margin-top: clamp(22px, 4vw, 50px); }
+#classroom-title { font-size: clamp(1.75rem, 4vw, 2.7rem); line-height: 1.16; letter-spacing: -.035em; }
+.snapshot-status { display: grid; gap: 4px; padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 9px; background: #faf8fd; color: var(--muted); font-size: .9rem; }
+.snapshot-status p:empty { display: none; }
+.snapshot-status a { justify-self: start; }
+.remember-option { display: flex; align-items: center; gap: .5rem; margin-top: 12px; font-weight: 650; }
+@media (max-width: 600px) {
+  #classrooms .section-heading { display: grid; }
+  #classrooms .section-actions { justify-content: start; }
+}
 .schedule-result-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 14px; margin-top: 10px; }
 .schedule-result-filters .field { flex: 1 1 135px; max-width: 240px; }
 .result-count, .next-period { color: var(--muted); font-size: .82rem; }
